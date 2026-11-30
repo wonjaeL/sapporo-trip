@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>두근두근 삿포로 여행</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday travel companion, calm and practical, used on a phone in the snow
+   IDEA a JR Hokkaido line map: the trip is one rail line, each day a station
+   PICTURE the header route strip, day tabs drawn as stations on a line, snow falling over it
+   COLOUR snowy night ground, snow-white ink; ice blue = Sapporo, lamp peach = Otaru, lilac = Tomamu, vermilion for warnings
+   TYPE Noto Sans KR 900 for titles + Noto Sans KR 400/500
+   LAYOUT one app column up to 680px, bottom tab bar; phone first, centred on a laptop */
+:root{color-scheme:dark;--bg:#0c1218;--sf:#141c25;--sf2:#1b2531;--line:#25313f;--ink:#edf2f7;--mute:#93a2b4;--ice:#8fd0ff;--icebg:#14304a;--peach:#ffb48f;--peachbg:#3a281f;--lilac:#c3b4ff;--lilacbg:#28244a;--mint:#7fdcbf;--mintbg:#123630;--red:#ff7b6b;--redbg:#3b1d1c;--gray:#b8c3cf;--graybg:#222c38;--gold:#ffd66b;--goldbg:#3a3218}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "Noto Sans KR",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--ice)}
+button{font:inherit;color:inherit}
+.app{max-width:680px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) calc(96px + env(safe-area-inset-bottom))}
+.view{display:none}.view.on{display:block}
+header.top{position:relative;padding:calc(20px + env(safe-area-inset-top)) 0 4px;overflow:hidden}
+.snow{position:absolute;inset:0;pointer-events:none}
+.snow i{position:absolute;top:-8px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.55;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(-14px,230px,0)}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}}
+.eyebrow{font-size:14px;color:var(--ice);font-weight:700;margin:0 0 4px;position:relative}
+h1{font-size:clamp(30px,8vw,40px);line-height:1.08;letter-spacing:-.02em;font-weight:900;margin:0 0 12px;position:relative;text-wrap:balance}
+h2{font-size:22px;line-height:1.25;margin:0 0 4px;letter-spacing:-.01em}
+h3{font-size:18px;margin:0 0 6px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;position:relative;margin-bottom:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:4px 10px;border-radius:999px;background:var(--sf2);color:var(--gray);white-space:nowrap}
+.pill.ice{background:var(--icebg);color:var(--ice)}.pill.red{background:var(--redbg);color:var(--red)}.pill.mint{background:var(--mintbg);color:var(--mint)}.pill.lilac{background:var(--lilacbg);color:var(--lilac)}.pill.peach{background:var(--peachbg);color:var(--peach)}
+.pill.gold{background:var(--goldbg);color:var(--gold);font-weight:700}.pill.gold small{font-weight:400;color:#c9b77e;font-size:12px}
+.route{position:relative;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:6px 16px 10px;scrollbar-width:none}
+.route::-webkit-scrollbar{display:none}
+.stops{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,1fr);position:relative;min-width:560px}
+.stops::before{content:"";position:absolute;left:calc(100%/12);right:calc(100%/12);top:25px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ice) 0 30%,var(--peach) 30% 50%,var(--lilac) 50%)}
+.stop{scroll-snap-align:center;background:none;border:0;padding:0 4px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;min-height:44px}
+.dot{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:17px;background:var(--bg);border:5px solid var(--c);color:var(--ink);position:relative;z-index:1;transition:transform .15s}
+.stop .wd{font-size:13px;color:var(--mute);line-height:1.2;text-align:center}
+.stop .wd b{display:block;color:var(--ink);font-weight:700;font-size:14px}
+.stop[aria-selected=true] .dot{background:var(--c);color:#0c1218;transform:scale(1.06)}
+.stop:focus-visible .dot{outline:3px solid #fff;outline-offset:3px}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0}
+.dayhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.dayhead .w{text-align:right;flex:none}
+.temp{font-size:22px;font-weight:900;white-space:nowrap}
+.small{font-size:13px;color:var(--mute)}
+.note{border-radius:14px;padding:12px 14px;margin:12px 0 0;font-size:15px}
+.note.red{background:var(--redbg);color:#ffd2cc}.note.ice{background:var(--icebg);color:#d6eeff}.note.lilac{background:var(--lilacbg);color:#e4ddff}.note.peach{background:var(--peachbg);color:#ffe2d3}
+.note b{display:block;margin-bottom:2px}
+.ev{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.ev:last-child{border-bottom:0;padding-bottom:0}
+.ev .t{font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:1px}
+.ev h4{margin:0;font-size:17px;line-height:1.35}
+.ev .sub{margin:2px 0 0;color:var(--mute);font-size:14px}
+.alts{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.alts h3{display:flex;align-items:center;gap:8px}
+.slot{margin-top:14px}
+.slot h5{margin:0 0 6px;font-size:14px;color:var(--lilac);font-weight:700}
+.ai{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--sf2);border-radius:14px;padding:10px 12px;margin-top:6px}
+.ai .nm{background:none;border:0;padding:0;text-align:left;font-weight:700;font-size:15px;cursor:pointer;color:var(--ink);text-decoration:underline;text-decoration-color:#4a5868;text-underline-offset:3px}
+.ai p{margin:0;grid-column:1/-1;font-size:14px;color:var(--mute)}
+.ai .btn{min-height:36px;padding:0 10px;font-size:13px}
+.ev.alt h4::after{content:"대안";margin-left:8px;font-size:12px;font-weight:700;color:var(--lilac);background:var(--lilacbg);padding:2px 8px;border-radius:999px;vertical-align:2px}
+.why{margin-top:10px;font-size:15px}.why b{display:block;color:var(--ice);font-size:13px}
+.tip{margin-top:10px;background:var(--sf2);border-radius:12px;padding:10px 12px;font-size:14px}.tip b{color:var(--peach);margin-right:6px}
+.gtip{margin-top:8px;font-size:14px;color:var(--mute)}.gtip b{color:var(--gold);margin-right:6px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;border:0;background:var(--icebg);color:var(--ice);font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
+.btn.g{background:var(--sf2);color:var(--gray)}
+.btn.big{width:100%;min-height:52px;font-size:16px;background:var(--ice);color:#08131d;border-radius:14px}
+.btn:focus-visible,.chip:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn svg{width:16px;height:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:14px -16px 0;padding:0 16px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--sf);font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.chip span{color:var(--mute);margin-left:4px;font-weight:400}.chip[aria-pressed=true] span{color:#4b5866}
+details.grp{background:var(--sf);border:1px solid var(--line);border-radius:20px;margin:14px 0;overflow:hidden}
+details.grp>summary{list-style:none;cursor:pointer;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+details.grp>summary::-webkit-details-marker{display:none}
+summary .h{font-size:18px;font-weight:700}summary .s{display:block;font-size:13px;color:var(--mute);font-weight:400}
+summary .n{color:var(--mute);font-weight:700;white-space:nowrap}
+summary .n::after{content:"";display:inline-block;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-left:10px;vertical-align:3px;transition:transform .2s}
+details[open]>summary .n::after{transform:rotate(-135deg);vertical-align:-1px}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:16px 20px;border-top:1px solid var(--line)}
+.pl h4{margin:0;font-size:17px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.cat{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--graybg);color:var(--gray)}
+.pl .d{font-size:14px;color:var(--mute);margin:2px 0 6px}
+.pl .box{background:var(--sf2);border-radius:12px;padding:10px 12px;font-size:14px;margin:4px 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.pl .side{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.pl .side .btn{min-height:38px;padding:0 12px;font-size:13px}
+.prog{display:flex;align-items:center;gap:14px}
+.bar{flex:1;height:8px;border-radius:4px;background:var(--sf2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.prog b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.it{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding:16px 0;border-top:1px solid var(--line)}
+.it:first-of-type{border-top:0}
+.ck{flex:none;appearance:none;-webkit-appearance:none;width:28px;height:28px;border-radius:50%;border:2px solid #4a5868;margin:0;cursor:pointer;display:grid;place-items:center}
+.ck:checked{background:var(--mint);border-color:var(--mint)}
+.ck:checked::after{content:"";width:8px;height:13px;border-right:3px solid #0c1218;border-bottom:3px solid #0c1218;transform:rotate(45deg) translate(-1px,-1px)}
+.ck:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.it.done h4{text-decoration:line-through;color:var(--mute)}
+.it h4{margin:0;font-size:17px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.it p{margin:2px 0;font-size:14px;color:var(--mute)}
+.price{font-weight:700;color:var(--ink);white-space:nowrap}
+.yen{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px;white-space:nowrap}
+.rows{margin-top:8px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .r{text-align:right;flex:none;font-weight:700;white-space:nowrap}
+.row .r small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.wx{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px}
+.wx div{background:var(--sf2);border-radius:14px;padding:10px 4px;text-align:center}
+.wx .d{font-size:13px;color:var(--mute)}.wx .hi{font-size:20px;font-weight:900;margin:4px 0 0}.wx .lo{font-size:14px;color:var(--mute)}
+.wx .tm{background:var(--lilacbg)}.wx .tm .d{color:var(--lilac)}
+.fig{position:relative;min-height:300px;margin-top:12px;background:var(--sf2);border-radius:16px;overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font-family:"Noto Sans KR",sans-serif}
+.conv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.conv label{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
+.conv input,.rate input{width:100%;font:inherit;font-size:18px;font-weight:700;color:var(--ink);background:var(--sf2);border:1px solid #3a4858;border-radius:12px;padding:10px 12px;min-height:48px}
+.conv input:focus,.rate input:focus{outline:3px solid var(--ice);outline-offset:1px}
+.rate{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--mute)}
+.rate input{width:110px;font-size:16px;min-height:44px}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.chk:first-child{border-top:0}
+.chk span small{display:block;color:var(--mute);font-size:13px}
+ol.steps{margin:10px 0 0;padding-left:20px}ol.steps li{margin:6px 0}
+ul.dots{margin:8px 0 0;padding-left:18px}ul.dots li{margin:6px 0}
+.scrim{position:fixed;inset:0;background:rgba(3,6,10,.66);display:none;z-index:40}
+.scrim.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:680px;margin:0 auto;max-height:88vh;overflow-y:auto;background:var(--sf);border-radius:24px 24px 0 0;border:1px solid var(--line);padding:12px 20px calc(24px + env(safe-area-inset-bottom));z-index:41;transform:translateY(105%);transition:transform .25s}
+.sheet{visibility:hidden}.sheet.on{transform:none;visibility:visible}
+.grab{width:44px;height:5px;border-radius:3px;background:#3a4858;margin:0 auto 10px}
+.x{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:50%;border:0;background:var(--sf2);cursor:pointer;font-size:22px;line-height:1}
+.sheet h2{padding-right:48px}
+.kv{margin:14px 0 0}.kv dt{font-size:13px;color:var(--mute);margin-top:12px}.kv dd{margin:2px 0 0}
+.ja{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--sf2);border-radius:12px;padding:10px 12px;margin-top:6px}
+.ja b{font-size:17px;overflow-wrap:anywhere}
+.stack{display:grid;gap:8px;margin-top:16px}
+.stack .btn{min-height:48px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(12,18,24,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs div{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 8px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:500;min-height:56px}
+nav.tabs a[aria-current=page]{color:var(--ink);font-weight:700}
+nav.tabs svg{width:24px;height:24px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.toast.on{opacity:1}
+@media(max-width:420px){.card{padding:16px}.pl{grid-template-columns:minmax(0,1fr);padding:16px}.pl .side{flex-direction:row}.wx{grid-template-columns:repeat(3,minmax(0,1fr))}.ev{grid-template-columns:50px minmax(0,1fr)}}
+.mapbox{margin-top:6px}
+.mt{margin:14px 0 0;font-size:14px;font-weight:700;color:var(--gray)}
+.mp{position:relative;background:#dfe6ea;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:6px;width:100%}
+.mp img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mp svg{position:absolute;inset:0;width:100%;height:100%}
+.osm{position:absolute;right:6px;bottom:4px;font-size:10px;color:#333;background:rgba(255,255,255,.75);padding:1px 5px;border-radius:4px}
+.mp text{font-family:"Noto Sans KR",sans-serif}
+.mlist{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:13px;color:var(--mute)}
+.mlist b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--sf2);color:var(--ink);font-size:12px;margin-right:2px}
+.mlist em{font-style:normal;color:#7f8fa1}
+.leg{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:10px 12px;border:1px dashed #3a4858;border-radius:12px;font-size:14px;color:var(--gray)}
+.leg svg{width:20px;height:20px;flex:none;color:var(--ice)}
+.gm{position:relative;width:100%;aspect-ratio:4/3;border-radius:16px;overflow:hidden;border:1px solid var(--line);margin-top:6px;background:var(--sf2)}
+.gm iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mstop{border:1px solid var(--line);background:var(--sf2);color:var(--gray);border-radius:999px;padding:6px 10px;font-size:13px;cursor:pointer;min-height:34px;text-align:left}
+.mstop b{color:var(--ink);margin-right:2px}.mstop em{font-style:normal;color:#7f8fa1}
+.mstop.on{background:var(--ink);color:var(--bg)}.mstop.on b,.mstop.on em{color:var(--bg)}
+.mstop.all{color:var(--ice);font-weight:700}
+.mv{margin-top:6px;font-size:14px;color:var(--gray)}.mv b{color:var(--mint);margin-right:6px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section class="view" id="v-schedule">
+<header class="top">
+<div class="snow" id="snow"></div>
+<p class="eyebrow">삿포로 · 오타루 · 토마무 · 12.11 – 12.16</p>
+<h1>두근두근<br>삿포로 여행</h1>
+<div class="meta"><span class="pill ice" id="dday">D-10</span><span class="pill">KE769 · KE770</span><span class="pill">예약번호는 개인 보관</span></div>
+<div class="route"><div class="stops" id="stops" role="tablist" aria-label="날짜 선택"></div></div>
+</header>
+<div id="day"></div>
+</section>
+
+<section class="view" id="v-shop">
+<header class="top"><p class="eyebrow">쇼핑 리스트</p><h1>사 올 것 <span id="shopN">28</span>개</h1>
+<p class="small" style="margin:-4px 0 0">원화는 <b id="shopRate">100엔 = 845원</b>으로 계산했어요(정보 탭에서 바꿀 수 있어요). 엔화는 대략적인 가격이고, 체크 표시는 이 기기에만 저장돼요.</p></header>
+<div class="chips" id="shopChips"></div>
+<div class="card"><div class="prog"><div class="bar"><i id="shopBar"></i></div><b id="shopCnt">0 / 28</b></div></div>
+<div class="card note red" style="margin-top:0;padding:16px 18px"><b>11월부터 면세 방식이 바뀌었어요</b>매장에서는 세금 포함 가격으로 결제하고, 출국 날 공항 세관에서 확인을 받아야 나중에 돌려받아요. 일본 안에서 먹거나 쓴 소모품은 환급이 안 돼요. 자세한 건 정보 탭의 면세 항목을 보세요.</div>
+<div id="shopList"></div>
+</section>
+
+<section class="view" id="v-places">
+<header class="top"><p class="eyebrow">저장한 장소</p><h1><span id="plN">0</span>곳, 언제 가면 좋을까</h1>
+<p class="small" style="margin:-4px 0 10px">인스타 "w/삿포로" 릴스와 구글맵 저장 목록에서 모은 곳에 토마무·공항을 더했어요. 지역별로 묶고, 휴무일과 겹치지 않는 날짜를 붙였어요.</p>
+<div class="tags"><span class="pill gold">★ 구글맵 평점 <small>(리뷰 수)</small></span><span class="pill ice">일정 포함</span><span class="pill lilac">대안</span><span class="pill">미포함</span><span class="pill red">휴무 주의</span></div>
+<div class="tags" style="margin-top:6px"><span class="pill red">예약 필수</span><span class="pill ice">예약 추천</span><span class="pill mint">예약 가능</span><span class="pill peach">줄 서는 곳</span><span class="pill">예약 확인 못 함</span></div>
+<p class="small" style="margin:8px 0 0">예약 정보는 11월 30일에 타베로그·핫페퍼·구루나비 등에서, 구글맵 평점·리뷰와 영업시간은 12월 1일에 구글맵에서 확인했어요. 이름을 누르면 리뷰 요약이 나와요.</p></header>
+<div class="chips" id="plChips"></div>
+<div class="chips" id="rvChips" aria-label="예약 여부로 거르기" style="margin-top:8px"></div>
+<div id="plList"></div>
+</section>
+
+<section class="view" id="v-info">
+<header class="top"><p class="eyebrow">여행 정보</p><h1>출발 전에 확인할 것</h1></header>
+<div class="chips" id="infoChips"></div>
+
+<div class="card" id="i-book"><h2>준비 필수 체크리스트</h2><p class="small" style="margin:2px 0 10px">마감이 빠른 순서예요. 체크 표시는 이 기기에만 저장돼요.</p><div class="prog"><div class="bar"><i id="bookBar"></i></div><b id="bookCnt">0 / 0</b></div><div id="bookList"></div></div>
+
+<div class="card" id="i-vjw"><h2>Visit Japan Web</h2>
+<p style="margin:4px 0 0">입국심사와 세관 신고를 미리 해두는 일본 정부 무료 서비스예요. 등록을 마치면 QR 코드 하나가 나오는데, 입국심사와 세관에서 같이 써요.</p>
+<div class="note red"><b>돈 받는 가짜 사이트 주의</b>검색하면 대행 사이트가 먼저 나올 수 있어요. 카드 정보를 달라고 하면 공식 사이트가 아니에요.</div>
+<ol class="steps"><li>둘 다 각자 계정을 만들어요 (이메일 인증)</li><li>여권 정보를 입력해요</li><li>입국 일정: <b>대한항공 KE769 · 12/11 · 신치토세공항</b></li><li>숙소: <b>Hotel Forza Sapporo Station</b> · 1-1 Nishi 2-Chome, Kita 3-Jo, Chuo-Ku, Sapporo</li><li>QR 코드를 캡처해 두면 공항에서 인터넷이 없어도 보여줄 수 있어요. 내용을 고치면 다시 캡처하세요.</li></ol>
+<div class="acts" style="margin-top:14px"><a class="btn big" href="https://www.vjw.digital.go.jp/" target="_blank" rel="noopener">공식 사이트에서 등록하기</a></div>
+<p class="small" style="margin:8px 0 0">vjw.digital.go.jp · 일본 디지털청. QR이 있어도 여권 실물은 꼭 챙기세요.</p></div>
+
+<div class="card" id="i-stay"><h2>숙소</h2>
+<div class="rows">
+<div class="row"><span>12/11~14 · 호텔 포르자 삿포로 스테이션 3박</span><span class="r">예약 완료<small>기타3조 니시2 · 삿포로역 근처</small></span></div>
+<div class="row"><span>11~13일 2박</span><span class="r">Forza Double 금연<small>예약 (비공개)</small></span></div>
+<div class="row"><span>13~14일 1박</span><span class="r">Double 금연<small>예약 (비공개)</small></span></div>
+<div class="row"><span>포르자 체크인 / 체크아웃</span><span class="r">14:00 / 11:00</span></div>
+<div class="row" style="border-top:2px solid #33414f;margin-top:6px"><span>12/14~16 · 토마무 더 타워 2박</span><span class="r">예약 완료<small>(비공개)</small></span></div>
+<div class="row"><span>객실</span><span class="r">트윈 스탠다드<small>싱글 2 · 성인 2 · 조식 포함</small></span></div>
+<div class="row"><span>더 타워 체크인 / 체크아웃</span><span class="r">15:00~24:00 / ~11:00</span></div>
+</div>
+<div class="note ice"><b>13일 아침 방 이동 가능</b>포르자는 두 예약의 객실 타입이 달라서 13일에 방을 옮길 수 있어요. 오타루 가기 전에 프런트에서 확인하세요.</div>
+<div class="note red"><b>더 타워는 변경·취소가 안 되는 예약이에요</b>날짜를 바꾸면 환불이 안 되니 토마무 열차는 이 날짜에 맞춰 잡으세요.</div>
+<ul class="dots small"><li>숙박세(홋카이도세 + 시무캇푸 숙박세)는 요금에 포함되지 않아 체크인 때 현지에서 내요. 1인 1박 기준이고 객실 요금에 따라 달라요.</li><li>삿포로시도 숙박세가 따로 있어서 포르자에서도 체크인 때 낼 수 있어요.</li><li>더 타워 체크인 때 여권과 신용카드를 준비하세요. 예약 확인서에는 카드만 받는다고 적혀 있어요.</li><li>문신이 있으면 대욕장 같은 공용 목욕 시설은 쓸 수 없어요.</li><li>더 타워 투숙객은 운카이 곤돌라(무효 테라스)가 무료예요.</li><li>더 타워는 리조트 한가운데라 호타루 스트리트와 GAO 아웃도어 센터가 가까워요.</li></ul></div>
+
+<div class="card" id="i-tax"><h2>면세 (2026년 11월부터 환급 방식)</h2>
+<p style="margin:4px 0 0">예전처럼 계산대에서 세금을 빼주지 않아요. 결제는 세금 포함 가격으로 하고, 출국할 때 돌려받아요.</p>
+<ol class="steps"><li><b>살 때</b> 여권을 보여주고 세금 포함 가격으로 결제해요. 환급 받을 방법(카드 등)을 등록해요.</li><li><b>출국 날 공항</b> 짐을 부치기 <b>전에</b> 세관에서 여권을 보여주고 반출 확인을 받아요. 산 물건을 직접 가지고 있어야 해요.</li><li><b>출국 후</b> 가게나 환급 대행사가 세금만큼 돌려줘요.</li></ol>
+<div class="note ice"><b>우리 일정에 맞추면</b>16일 신치토세공항에 14시쯤 도착해서 체크인 전에 세관부터 들르세요. 면세로 산 물건은 꺼내기 쉬운 가방에 넣어두는 게 좋아요.</div>
+<ul class="dots small"><li>일본 안에서 먹거나 쓴 소모품은 환급받을 수 없어요.</li><li>돈키호테, 빅카메라는 환급 수수료가 없다고 발표했어요. 가게마다 다를 수 있어요.</li><li>한국 입국 면세 한도는 1인 800달러예요. 넘으면 자진신고하면 세금이 깎여요.</li></ul></div>
+
+<div class="card" id="i-pay"><h2>팁·결제</h2>
+<p style="margin:4px 0 0">일본은 팁 문화가 없어요. 식당·호텔·택시 모두 안 줘도 돼요.</p>
+<div class="rows"><div class="row"><span>카드</span><span class="r">대부분 OK<small>체인·백화점·호텔</small></span></div><div class="row"><span>현금만 받는 곳<br><small class="small">구글맵 리뷰 기준</small></span><span class="r">카라이라멘14 · 신겐 · 토시<small>루쿠&amp;우오헤이 · 마스다우동 · 호테이</small></span></div><div class="row"><span>현금 준비</span><span class="r">1인 2~3만엔<small>대략, 카드 위주라면</small></span></div></div></div>
+
+<div class="card" id="i-cost"><h2>예상 비용 (1인, 숙박·항공·쇼핑 제외)</h2>
+<p class="small" style="margin:2px 0 6px">일정표 기준 대략치예요. 식사는 무엇을 시키느냐에 따라 크게 달라져요.</p>
+<div class="rows">
+<div class="row"><span>교통<br><small class="small">공항↔삿포로 JR, 지하철, 오타루 왕복, 토마무 특급 ¥5,880, 리조트 버스 704</small></span><span class="r">약 ¥15,500</span></div>
+<div class="row"><span>입장·체험<br><small class="small">아카렌가 ¥300, 시계탑 ¥200, TV타워 약 ¥1,000, 운하 크루즈 ¥2,000 (토마무 곤돌라·미나미나 비치는 투숙객 무료)</small></span><span class="r">약 ¥3,500</span></div>
+<div class="row"><span>식사·카페<br><small class="small">토리톤 ¥4,000, 징기스칸 ¥5,000, hal 뷔페 ¥5,500, GARAKU ¥2,500, 스프카레·라멘·덮밥 각 ¥1,300~3,500, 파르페·디저트</small></span><span class="r">약 ¥40,000</span></div>
+<div class="row" style="border-top:2px solid #33414f"><span><b>합계</b></span><span class="r">약 ¥59,000<small>100엔 = 845원이면 약 50만 원</small></span></div>
+</div></div>
+<div class="card" id="i-wx"><h2>날씨</h2>
+<p style="margin:4px 0 0">아직 예보가 나오기 전이라 평년 기온이에요. 오후 4시면 해가 져요.</p>
+<div class="wx" id="wxGrid"></div>
+<div class="note lilac"><b>토마무는 훨씬 추워요</b>시무캇푸(토마무 지역)의 12월 평년 최고기온이 영하 1도대예요. 한겨울에는 영하 20도 아래로 내려가는 곳이라 스키복이나 두꺼운 방한바지가 있으면 좋아요.</div>
+<ul class="dots small"><li>얇게 여러 겹: 히트텍 상하의, 숏패딩, 큰 목도리, 터치 되는 장갑</li><li>신발: 어그는 젖어요. 발목 위까지 오는 방수 방한화, 필요하면 아이젠</li><li>실내는 난방이 강해서 더워요. 벗기 쉬운 옷이 편해요.</li></ul>
+<p class="small" style="margin:10px 0 0">출발 일주일 전쯤 <a href="https://tenki.jp/forecast/1/2/1400/1100/10days.html" target="_blank" rel="noopener">tenki.jp 10일 예보</a>로 다시 확인하세요.</p></div>
+
+<div class="card" id="i-map"><h2>이동 지도</h2>
+<p style="margin:4px 0 0">JR 노선 하나로 다 이어져요. 삿포로 시내는 지하철 남북선 네 정거장 안에 거의 다 있어요.</p>
+<div class="fig" id="routeFig" style="min-height:200px"><svg id="routeSvg" role="img" aria-label="오타루, 삿포로, 신치토세공항, 토마무를 잇는 JR 노선도"></svg></div>
+<div class="fig" id="cityFig" style="min-height:400px"><svg id="citySvg" role="img" aria-label="삿포로역부터 나카지마공원까지 남북 방향 시내 지도"></svg></div>
+<p class="small" style="margin:10px 0 0">삿포로역~스스키노는 지하도로 이어져 있어서 눈 오는 날엔 지하로 걸으면 따뜻하고 안 미끄러워요.</p></div>
+
+<div class="card" id="i-air"><h2>공항</h2>
+<h3 style="margin-top:12px">도착 · 12/11 (금) 15:45</h3>
+<ol class="steps"><li>입국심사 → 짐 찾기 → 세관 (Visit Japan Web QR)</li><li>국제선 터미널에서 연결 통로로 국내선 쪽 지하 1층 JR 신치토세공항역</li><li>IC카드가 있으면 바로 개찰구, 없으면 발매기에서 삿포로행 표</li></ol>
+<h3 style="margin-top:16px">출발 · 12/16 (수) 16:55</h3>
+<ol class="steps"><li>12:50쯤 버스로 도착, 국내선 터미널에서 점심과 마지막 쇼핑 (로이스, 키노토야 등)</li><li>국제선 터미널: 면세품 세관 확인 → 대한항공 체크인·수하물</li><li>탑승수속은 출발 1시간 전(15:55)에 마감돼요</li></ol>
+<div class="note peach"><b>냉장 주사제를 가져간다면</b>신치토세공항에서는 처방전·진단서 같은 증빙이 있어야 기내에 들고 탈 수 있었다는 후기가 있어요(11/27 이스타항공 카운터 안내 기준이라 대한항공에도 확인하세요). 위탁하면 화물칸에서 얼 수 있어요. 원래 박스·라벨, 보냉 파우치를 챙기세요.</div>
+<div class="note ice"><b>좌석 지정</b>이번 항공권(T 클래스)은 사전 좌석 배정이 안 돼요. 웹 체크인이 열리면 바로 둘이 붙은 자리를 고르세요.</div></div>
+
+<div class="card" id="i-tm"><h2>토마무 가는 법 (예약 필요)</h2>
+<p style="margin:4px 0 0">리조트 버스와 JR 특급 두 가지예요. 둘 다 미리 예약하세요.</p>
+<h3 style="margin-top:16px">12/14 삿포로 → 토마무 (14시쯤 도착)</h3>
+<div class="rows">
+<div class="row"><span><b>JR 특급 오조라 1호</b><br><small class="small">삿포로 06:48 → 토마무역 08:26 → 셔틀 5분</small></span><span class="r">리조트 8:45쯤<small>가장 빠름</small></span></div>
+<div class="row"><span><b>JR 특급 토카치 1호</b><br><small class="small">삿포로 07:58 → 토마무역 09:42 → 셔틀 5분</small></span><span class="r">리조트 10:00쯤</span></div>
+<div class="row"><span>JR 특급 오조라 3호<br><small class="small">삿포로 08:52 → 토마무역 10:44</small></span><span class="r">리조트 11:00쯤</span></div>
+<div class="row"><span>JR 특급 토카치 3호<br><small class="small">삿포로 10:45 → 토마무역 12:29</small></span><span class="r">리조트 12:45쯤</span></div>
+<div class="row"><span><b>JR 특급 오조라 5호 (일정)</b><br><small class="small">삿포로 11:46 → 토마무역 13:22</small></span><span class="r">리조트 13:40쯤<small>추천 · ¥5,880</small></span></div>
+<div class="row"><span><b>리조트 버스 7701</b><br><small class="small">뉴오타니 인 삿포로 07:50 → 더 타워 10:55 · 호텔 앞까지</small></span><span class="r">10:55<small>약 3시간</small></span></div>
+<div class="row"><span>리조트 버스 7709<br><small class="small">뉴오타니 인 삿포로 18:10 → 더 타워 21:40</small></span><span class="r">늦음</span></div>
+</div>
+<div class="note ice"><b>일정에는 오조라 5호(11:46 → 13:22)로 넣었어요</b>오전에 장외시장 아침을 먹고 출발해 14시 전에 리조트에 도착해요. 리조트 버스는 삿포로 출발이 아침 7:50 한 편뿐이라 맞지 않아요. 토마무역에 서는 특급은 전석 지정석이라 미리 예약해야 하고, 무인역이라 표는 출발 전에 사 두세요. 짐 들고 갈아타기 싫으면 버스가 편하지만, 고속도로가 통제되면 근처 JR역에 내려준다는 조건이 있어요.</div>
+<p class="small" style="margin:8px 0 0">특급 시간표는 2026년 10월 기준 정기열차예요. 토마무역 셔틀은 역 앞에 없으면 2번 플랫폼 안 전용 전화로 불러요(리조트 공식 안내).</p>
+<h3 style="margin-top:16px">12/16 토마무 → 신치토세공항 (16:55 출발편)</h3>
+<div class="rows">
+<div class="row"><span><b>리조트 버스 704 (추천)</b><br><small class="small">더 타워 10:40 → 국내선 터미널 12:50</small></span><span class="r">여유<small>공항에서 4시간</small></span></div>
+<div class="row"><span>리조트 버스 706<br><small class="small">더 타워 12:40 → 국내선 터미널 14:50</small></span><span class="r">빠듯<small>쇼핑 시간 거의 없음</small></span></div>
+<div class="row"><span>리조트 버스 708<br><small class="small">더 타워 14:40 → 16:50</small></span><span class="r" style="color:var(--red)">못 탐<small>비행기 시간과 안 맞음</small></span></div>
+<div class="row"><span>JR 특급 + 미나미치토세 환승<br><small class="small">셔틀로 토마무역 → 1시간 13분~</small></span><span class="r">¥5,000 안팎</span></div>
+</div>
+<div class="note peach"><b>버스 예약은 일찍</b>ANA 스키버스 안내 기준으로 이용 9일 전 18시에 예약이 마감되고, 그 뒤로는 요청만 받아서 자리가 보장되지 않아요. 이 기준이면 14일 버스는 12/5, 16일 버스는 12/7까지예요. 판매처마다 다를 수 있으니 지금 예약하는 게 안전해요.</div>
+<ul class="dots small"><li>버스 시간표는 2026년 9월 17일, 특급 시간표는 2026년 10월 기준이에요. 예약할 때 다시 확인하세요.</li><li>고속도로가 통제되면 근처 JR역에서 내려줄 수 있어요.</li><li>버스 요금은 판매처마다 달라요. 지금 클룩에서는 1인 약 38달러예요(편도). 호텔도 클룩으로 예약했으니 같은 앱에서 예약하면 편해요.</li><li>JR 지정석은 JR 홋카이도 안내 페이지에서 예약 방법을 확인할 수 있어요.</li></ul>
+<div class="acts" style="margin-top:12px"><a class="btn" href="https://www.klook.com/activity/82816-tomamu-ski-resort-shuttle-bus/" target="_blank" rel="noopener">리조트 버스 (클룩)</a><a class="btn g" href="https://www.jrhokkaido.co.jp/global/korean/travel/airport.html" target="_blank" rel="noopener">JR 홋카이도 안내</a></div></div>
+
+<div class="card" id="i-move"><h2>교통</h2>
+<div class="rows">
+<div class="row"><span>신치토세공항 → 삿포로<br><small class="small">JR 쾌속 에어포트</small></span><span class="r">¥1,230<small>약 37분</small></span></div>
+<div class="row"><span>삿포로 → 오타루<br><small class="small">JR 쾌속 에어포트 (보통은 약 45분)</small></span><span class="r">¥800<small>약 32~35분</small></span></div>
+<div class="row"><span>쾌속 에어포트 4호차 U시트<br><small class="small">확실히 앉고 싶을 때</small></span><span class="r">¥1,800<small>티켓리스 ¥1,600</small></span></div>
+<div class="row"><span>삿포로 → 오타루<br><small class="small">고속버스</small></span><span class="r">¥730<small>약 65분</small></span></div>
+<div class="row"><span>삿포로 → 토마무<br><small class="small">특급 토카치·오조라 전석 지정석 · 06:48 · 07:58 · 08:52 · 10:45 · 11:46 · 13:57</small></span><span class="r">¥5,880<small>약 1시간 30~45분</small></span></div>
+<div class="row"><span>토마무 → 신치토세공항<br><small class="small">특급 + 미나미치토세 환승</small></span><span class="r">¥5,000 안팎<small>1시간 13분~</small></span></div>
+<div class="row"><span>삿포로·공항 ↔ 토마무<br><small class="small">리조트 버스 (호텔 앞까지)</small></span><span class="r">약 $38<small>약 2~3시간</small></span></div>
+<div class="row"><span>토마무역 ↔ 리조트<br><small class="small">리조트 셔틀버스</small></span><span class="r">셔틀<small>시간표는 리조트 홈페이지</small></span></div>
+</div>
+<div class="note red"><b>폭설로 JR·공항 리무진이 멈추면</b>오도리역 → 지하철 도자이선(신삿포로 방면) → 오야치역 → 오야치~신치토세공항 버스(성인 1,400엔, 약 45~50분, 현금·컨택리스 카드). 이 노선도 멈출 수 있으니 홋토 버스·JR 홋카이도 운행 정보를 수시로 확인하세요. 택시는 시내보다 오야치역에서 잡는 게 나아요.</div>
+<div class="note peach"><b>토마무 가는 특급은 편수가 적어요</b>14일, 16일 교통은 미리 예약하세요(위 토마무 가는 법 참고). 겨울엔 눈 때문에 늦거나 멈추기도 해서 16일은 여유 있게 출발하는 게 좋아요.</div>
+<ul class="dots small"><li>IC카드(Kitaca·Suica)로 JR 자유석과 지하철을 탈 수 있어요. 아이폰은 지갑 앱에 Suica를 넣을 수 있는데, 충전 카드에 따라 안 될 수 있어요.</li><li>쾌속 에어포트 4호차는 지정석(U시트)이에요. 짐이 많은 첫날에 편해요.</li><li>오타루 갈 때 데이네·호시미행 열차는 오타루까지 안 가요.</li><li>삿포로~토마무 ¥5,880은 JR 홋카이도 공시 요금(운임+지정석 특급권)이에요. 토마무~공항 요금은 대략치라 예약할 때 확인하세요.</li></ul></div>
+
+<div class="card" id="i-fx"><h2>환율 계산기</h2>
+<div class="conv"><div><label for="jpy">엔 (¥)</label><input id="jpy" inputmode="decimal" value="1000"></div><div><label for="krw">원 (₩)</label><input id="krw" inputmode="decimal"></div></div>
+<div class="rate"><label for="rate">100엔 =</label><input id="rate" inputmode="decimal" value="845"><span>원</span></div>
+<div class="rows" id="fxRows"></div>
+<p class="small" style="margin:8px 0 0">기본값 845원은 10월 중순 매매기준율 근처예요. 환전하거나 카드를 쓰면 수수료가 붙어요. 바꾼 환율은 쇼핑 탭에도 적용돼요.</p></div>
+
+<div class="card" id="i-know"><h2>알아둘 것</h2>
+<ul class="dots">
+<li><b>눈길</b> 녹았다 얼어붙은 시내 인도가 제일 미끄러워요. 보폭 좁게, 발바닥 전체로 걸어요.</li>
+<li><b>전기</b> 100V, 11자 콘센트예요. 돼지코를 꼭 챙기세요.</li>
+<li><b>핫팩</b> 하루 2~4개. 첫날 편의점에서 사면 돼요.</li>
+<li><b>웨이팅</b> 겨울이 성수기라 맛집은 줄이 길어요. 타베로그·핫페퍼·구글맵으로 예약되는 곳은 미리 해두세요.</li>
+<li><b>편의점</b> 홋카이도 체인 세이코마트에서 우유·아이스크림 같은 유제품을 맛보세요.</li>
+<li><b>쓰레기</b> 길에 쓰레기통이 거의 없어요. 작은 봉투 하나 들고 다니면 편해요.</li>
+<li><b>선글라스</b> 낮엔 눈 반사광이 세요.</li>
+<li><b>눈 하트 사진</b> 눈 깊은 곳에 발로 두 번 찍어 하트를 만들고, 0.5배 카메라로 하트를 가운데 두고 찍어요.</li>
+</ul></div>
+
+<div class="card" id="i-sos"><h2>긴급 연락처</h2>
+<div class="rows">
+<div class="row"><span>경찰</span><span class="r">110</span></div>
+<div class="row"><span>구급차·소방</span><span class="r">119</span></div>
+<div class="row"><span>영사콜센터 (24시간)</span><span class="r">+82-2-3210-0404</span></div>
+<div class="row"><span>대한항공 일본 (무료)</span><span class="r">0088-21-2001<small>휴대폰 06-6264-3311</small></span></div>
+<div class="row"><span>항공 예약번호</span><span class="r">(비공개)<small>참좋은여행 02-2185-2600</small></span></div>
+</div></div>
+<p class="small">정보는 2026년 11월 25일에, 구글맵 평점·영업시간과 토마무 특급 시간은 12월 1일에 다시 확인했어요. 운영시간과 요금은 바뀔 수 있어요.</p>
+</section>
+</div>
+
+<nav class="tabs" aria-label="메뉴"><div>
+<a href="#schedule" data-v="schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>일정</a>
+<a href="#shop" data-v="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>쇼핑</a>
+<a href="#places" data-v="places"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>장소</a>
+<a href="#info" data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/></svg>정보</a>
+</div></nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab"></div><button class="x" id="shX" aria-label="닫기">×</button><div id="shBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ---------- data ---------- */
+const BASE={sap:{c:'var(--ice)',bg:'ice',n:'삿포로'},ota:{c:'var(--peach)',bg:'peach',n:'오타루'},tom:{c:'var(--lilac)',bg:'lilac',n:'토마무'}};
+const DAYS=[
+{id:'11',d:'12/11',wd:'금',base:'sap',where:'도착 · 토리톤',hotel:'호텔 포르자 삿포로 스테이션 · 1~2박째',hi:2,lo:-4,
+ notes:[['ice','오늘의 포인트','도착날은 무리하지 않고 저녁은 토리톤 회전초밥, 식후엔 오도리 공원 일루미네이션과 크리스마스 마켓을 산책으로.']],
+ ev:[
+ {t:'10:30',h:'인천공항 제2터미널',why:'대한항공은 T2예요. 탑승수속은 출발 1시간 전에 마감.',tip:'사전 좌석 배정이 안 되는 항공권이에요. 웹 체크인 열리면 바로 둘이 붙은 자리를 고르세요. Visit Japan Web QR 캡처.'},
+ {t:'13:00',h:'KE769 출발',sub:'비행 2시간 45분'},
+ {t:'15:45',h:'신치토세공항 도착',why:'입국심사·세관은 Visit Japan Web QR 하나로.',tip:'공항에서 핫팩부터 사두면 좋아요.',q:'New Chitose Airport International Terminal'},
+ {t:'16:50',h:'JR 쾌속 에어포트 → 삿포로역',mv:'JR 쾌속 에어포트 약 37분',cost:'1인 ¥1,230 (4호차 지정석은 ¥2,230)'},
+ {t:'17:40',h:'호텔 포르자 체크인',sub:'예약 (비공개) (11~13일 2박)',mv:'삿포로역 남쪽 출구에서 도보 5~8분, 지하도로 가면 눈길을 덜 걸어요',q:'Hotel Forza Sapporo Station'},
+ {t:'18:00',h:'회전초밥 토리톤 기타8조점',pid:'g74',why:'꼭 가기로 한 곳. 도착하면 바로 번호표를 받고 순서를 기다려요.',mv:'숙소에서 북동쪽으로 도보 15~20분 또는 택시 약 ¥1,000',cost:'1인 ¥3,000~4,500 (접시 ¥190~650)',tip:'금요일 저녁이라 1~2시간 대기 각오. LINE으로 순서 알림을 받고 바로 옆 아리오 쇼핑몰을 구경했다는 후기가 많지만, 가게 안에 한 명은 있어야 한다는 안내도 있어 현장 안내를 따르세요. 추천: 생연어, 마구로 상아카미 → 주토로, 활 쓰부·홋키·호타테, 보탄에비, 겨울엔 마다치·칸부리·우니.'},
+ {t:'20:15',h:'오도리 공원 화이트 일루미네이션 · 뮌헨 크리스마스 마켓',pid:'xmas',why:'12/25까지만 하는 겨울 삿포로 대표 풍경. 핫와인 한 잔 들고 2초메 일대를 걸어요.',mv:'토리톤에서 택시 약 ¥1,200, 또는 지하철 도호선 히가시쿠야쿠쇼마에 → 오도리 (¥210)',cost:'핫와인 ¥800 안팎',tip:'마켓은 21:00 마감(주문 20:45). 늦어지면 일루미네이션만 봐도 충분해요. 일루미네이션은 22시까지 켜져요.'},
+ {t:'21:30',h:'숙소로',mv:'오도리에서 도보 약 12분(지하보행공간 치카호로 가면 따뜻해요)'}
+ ]},
+{id:'12',d:'12/12',wd:'토',base:'sap',where:'삿포로 시내',hotel:'호텔 포르자 삿포로 스테이션',hi:2,lo:-4,
+ notes:[['lilac','하루 통째로 바꾸고 싶다면','비에이 투어를 간다면 이 날이 제일 무난해요. 아침 일찍 출발해 저녁에 돌아오는 버스 투어라 아래 일정은 빠져요.'],['ice','오늘의 포인트','오전엔 삿포로역~오도리 사이 걸어서 도는 역사 건물, 점심 스프카레, 오후엔 다누키코지 쇼핑, 해 질 녘엔 TV타워에서 불 켜지는 오도리 공원, 저녁 징기스칸과 시메 파르페. 전부 삿포로역~스스키노 사이라 걸어서 다녀요.']],
+ ev:[
+ {t:'10:00',h:'홋카이도청 구 본청사 (아카렌가)',pid:'p14',why:'붉은 벽돌 역사 건물. 2025년 리뉴얼 재개관.',mv:'숙소에서 도보 약 7분',cost:'입관 ¥300'},
+ {t:'10:45',h:'삿포로 시계탑',pid:'c1',why:'삿포로 대표 사진 포인트. 겉에서 사진만 찍어도 되고, 안은 30분이면 봐요.',mv:'아카렌가에서 도보 약 7분',cost:'입관 ¥200 (선택)'},
+ {t:'11:30',h:'스프카레 샤바조',pid:'g81',why:'양뼈로 육수를 내는 홋카이도 유일의 스프카레. 11:30 오픈에 맞춰 바로 들어가요.',mv:'시계탑에서 도보 약 5분 (치카호 직결)',cost:'1인 ¥1,700~2,300',tip:'일요일 휴무라 토요일인 오늘이 적기. 스아게+(스스키노)는 대안.'},
+ {t:'13:00',h:'키타카로 삿포로 본관 2층 카페',pid:'p10',why:'안도 다다오가 리모델링한 옛 도서관에서 디저트. 샤바조 바로 옆 블록이에요.',mv:'도보 약 3분',cost:'디저트 세트 1인 ¥1,000~1,500',tip:'점심 피크가 지난 13시대가 상대적으로 덜 붐벼요. 15:20쯤 줄 마감.'},
+ {t:'14:15',h:'다누키코지 상점가 · 돈키호테',pid:'t9',why:'지붕 덮인 900m 상점가라 눈 와도 쇼핑하기 좋아요. 드럭스토어·기념품·돈키호테가 몰려 있어요.',mv:'오도리를 가로질러 도보 약 10분',cost:'쇼핑',tip:'면세는 환급 방식이라 여권을 챙기세요.'},
+ {t:'16:00',h:'TV타워 전망대 · 해 질 녘 일루미네이션',pid:'p13',why:'해가 16시쯤 져서 노을과 불 켜지는 오도리 공원을 위에서 한 번에 봐요. 전날 밤엔 공원 안을 걸었으니 오늘은 위에서.',mv:'다누키코지에서 도보 약 7분',cost:'전망대 입장 1인 ¥1,000 안팎',tip:'22시까지 열어요. 줄이 길면 생략하고 오도리 공원 산책만 해도 돼요.'},
+ {t:'17:00',h:'숙소에서 쉬기 · 쇼핑한 짐 두기',mv:'TV타워에서 도보 약 12분 (치카호 지하로)'},
+ {t:'18:30',h:'히츠지자 (징기스칸)',pid:'p7',why:'잡내 없는 양고기. 마지막에 중화풍 시메 스프까지.',mv:'삿포로역에서 남북선으로 스스키노 (2정거장 ¥210), 내려서 도보 3분',cost:'1인 ¥4,000~6,000',tip:'구글맵으로 예약했다는 리뷰가 여러 건. 18:30으로 지금 예약해 두세요.'},
+ {t:'20:30',h:'시메 파르페 · 파르페, 코히, 사케, 사토',pid:'g80',why:'술 마신 뒤 파르페로 마무리하는 삿포로 밤 문화의 대표 가게.',mv:'스스키노에서 도보 약 8분, 숙소 방향',cost:'파르페 ¥1,800~2,200',tip:'예약 불가. 밤엔 1시간 대기도 있어요. 줄이 길면 TV타워 야경(22시까지)으로 바꿔도 돼요.'},
+ {t:'22:00',h:'숙소로',mv:'오도리에서 도보 약 12분 또는 남북선 1정거장 (¥210)'}
+ ]},
+{id:'13',d:'12/13',wd:'일',base:'ota',where:'오타루 당일치기',hotel:'호텔 포르자 삿포로 스테이션 · 3박째 (방 이동 가능)',hi:2,lo:-4,
+ notes:[['ice','오늘 아침 방 이동 가능','12/13~14 1박은 객실 타입이 달라서(Double Room · 예약 (비공개)) 방을 옮길 수 있어요. 나가기 전에 프런트에 물어보고, 옮겨야 하면 짐을 싸서 맡기고 나가세요.'],['ice','오늘의 포인트','오타루는 미나미오타루역에서 내려 남→북 한 방향으로 걸으면 되돌아가는 길이 없어요. 점심 해산물 덮밥, 해 질 녘 운하 크루즈, 저녁은 삿포로역 지하 미소라멘.'],['peach','오늘 휴무','스시사이 와키치, 샤바조, 시키노쿠라, 바구바구, 토시 함바그는 일요일에 쉬어요. 카라이라멘14는 일요일 점심만 연다는 정보와 쉰다는 정보가 섞여 있어요. 모두 오늘 일정에는 없어요.']],
+ ev:[
+ {t:'07:40',h:'프런트에서 방 이동 확인',sub:'옮겨야 하면 짐 싸서 맡기기'},
+ {t:'08:20',h:'JR 삿포로역 → 미나미오타루역',mv:'오타루행 쾌속·보통 약 40분 (미나미오타루에서 내리기)',cost:'1인 ¥750 안팎 (IC카드 가능)',tip:'데이네·호시미행은 오타루까지 안 가요. 행선지를 꼭 확인하세요. IC카드·애플페이 그대로 탈 수 있어요.'},
+ {t:'09:05',h:'스미요시 쪽 기찻길 포토존',pid:'p24',why:'미나미오타루역에서 가까워서 내리자마자 들르기 좋아요. 아침이라 사람이 적어요.'},
+ {t:'09:20',h:'오타루 오르골당 본관',pid:'p20',why:'메르헨 교차로에 있는 오르골 박물관. 미나미오타루역에서 걸어서 7분쯤이고, 9시에 열어서 붐비기 전에 봐요.'},
+ {t:'09:50',h:'르타오 본점',pid:'p21',why:'메르헨 교차로 바로 앞. 더블 프로마주는 시식만 하고 사는 건 공항에서 해도 돼요.'},
+ {t:'10:20',h:'사카이마치도리 · 기타이치 가라스 3호관',pid:'p22',why:'유리 공방과 디저트 가게가 이어지는 거리. 운하 쪽으로 걸어 내려가며 구경해요.'},
+ {t:'10:40',h:'키타이치 홀 (가라스 3호관 안)',pid:'p19',cost:'디저트·음료 1인 ¥1,000 안팎',why:'석유 램프 167개로 밝힌 카페. 11시 30분쯤부터 줄이 생겨서 그 전에 들어가요. 식사 메뉴는 11시부터라 여기선 크림 젠자이 같은 디저트와 음료만 하고, 점심은 돈베에에서 제대로 먹어요.',tip:'피아노 연주는 화~금이라 오늘은 없어요. 실내 플래시 금지.'},
+ {t:'11:50',h:'카마에이 어묵 · 사와와',pid:'p27',why:'사카이마치도리 끝자락에서 갓 만든 어묵 한두 개만 맛보기. 새우·오징어 어묵이 인기라 늦으면 품절돼요.'},
+ {t:'12:30',h:'돈베에 오타루 운하점',pid:'p25',cost:'해산물 덮밥 1인 ¥2,500~5,000',mv:'사카이마치도리 끝에서 운하 쪽 도보 약 3분',why:'운하 앞 해산물 덮밥 점심. 양이 많고 가격이 적당하다는 평이에요.',tip:'우니가 먹고 싶으면 요이치야 오타루점으로(대기 1시간 반 정도).'},
+ {t:'13:40',h:'오타루 운하 낮 산책',pid:'p23',why:'야경도 예쁘지만 낮 풍경이 더 감성이래요. 중앙교 위가 대표 사진 자리예요.'},
+ {t:'15:00',h:'오타루 맥주 오타루창고 No.1',pid:'g43',cost:'맥주 1잔 ¥700 안팎',why:'운하 바로 옆 창고 건물 양조장. 크루즈 전에 몸 녹이며 한 잔.',tip:'음식 평은 별로라 맥주만 마시기 좋아요.'},
+ {t:'16:00',h:'오타루 운하 크루즈',pid:'g68',cost:'데이 ¥1,800 · 나이트 ¥2,000',why:'약 40분. 해 질 무렵 출발하면 운하 가스등이 켜지는 걸 배 위에서 봐요.',tip:'데이 1,800엔 · 나이트 2,000엔(2026년 10월 기준). 중앙교 옆 매표소에서 출발 15분 전까지 접수. 저녁 편은 미리 예약하면 마음 편해요.'},
+ {t:'17:00',h:'JR 오타루역 → 삿포로역',mv:'운하에서 도보 약 10분 → 쾌속 에어포트 약 32~35분',cost:'1인 ¥800 (지정석 U시트 ¥1,800)',tip:'확실히 앉으려면 4호차 지정석 U시트(운임 포함 1,800엔, 티켓리스 1,600엔).'},
+ {t:'18:00',h:'미소라멘 · 라멘 삿포로 일립암',pid:'g82',why:'삿포로 3대 음식 중 미소라멘을 여기서. 타베로그 라멘 百名店 2024·2025, 삿포로역 지하라 기차에서 내려 바로 가요.',mv:'삿포로역에서 지하 파르타운까지 도보 3분',cost:'1인 ¥1,100~1,600',tip:'일요일 저녁 17~21시 영업. 30분 정도 줄 설 수 있어요. 짜면 조절해 달라고 하면 돼요.'}
+ ]},
+{id:'14',d:'12/14',wd:'월',base:'tom',where:'장외시장 → 토마무',hotel:'토마무 더 타워 · 예약 완료 · 조식 포함',hi:-1,lo:-12,
+ notes:[['ice','오늘의 포인트','아침은 현지인이 가는 장외시장 해산물 덮밥, 11:46 특급 오조라 5호로 13:22 토마무 도착, 14시쯤 무효 테라스, 저녁은 hal 뷔페(예약 필수).'],['red','아이스 빌리지는 못 봐요','올해는 12월 20일에 열어요.']],
+ ev:[
+ {t:'08:30',h:'호텔 포르자 체크아웃 · 짐 맡기기',sub:'11시까지 체크아웃 · 큰 짐은 프런트에 맡기고 가볍게 나가요'},
+ {t:'09:00',h:'장외시장 · 테이쇼쿠 메시야 (해산물 아침)',pid:'j1',why:'시장 도매업자가 하는 식당. 개점~11시만 파는 4품 덮밥(연어·이쿠라·호타테·게)이 ¥2,200이라 가성비가 좋아요.',mv:'삿포로역에서 지하철 도자이선으로 오도리 환승 → 니주욘켄역 약 15분, 도보 7분',cost:'4품 덮밥 ¥2,200 (우니 추가 ¥1,100) · 지하철 ¥250 × 왕복',tip:'수요일 휴무, 오늘(월)은 7~13시 영업. 장외시장에서 게·말린 해산물 구경도.'},
+ {t:'10:45',h:'숙소에서 짐 찾기 → 삿포로역',mv:'니주욘켄 → 오도리 환승 → 삿포로 (지하철 약 15분), 역까지 도보 7분',tip:'시간이 남으면 삿포로역에서 에키벤이나 간식(키노토야·롯카테이)을 사서 기차에서 먹어요.'},
+ {t:'11:46',h:'JR 특급 오조라 5호 → 토마무역',sub:'삿포로 11:46 → 토마무 13:22 · 전석 지정석 · 점심은 에키벤으로 가볍게',cost:'1인 ¥5,880 (운임+지정석 특급권)',tip:'에키넷(JR East Train Reservation)이나 역 창구에서 미리 예약. 겨울엔 눈으로 늦을 수 있어요.',q:'Sapporo Station'},
+ {t:'13:25',h:'토마무역 → 리조트 셔틀',mv:'더 타워까지 약 5분 (무료)',tip:'무인역이에요. 역 앞에 버스가 없으면 2번 플랫폼 안 전용 전화로 불러요.',q:'Tomamu Station'},
+ {t:'13:40',h:'토마무 더 타워 도착 · 짐 맡기기',sub:'체크인은 15:00부터',tip:'체크인 전 짐 보관 여부는 공식 안내에 없어서 도착하면 프런트에 확인하세요.',q:'星野リゾート トマム ザ・タワー'},
+ {t:'14:00',h:'운카이 곤돌라 → 무효 테라스',pid:'t1',why:'서리꽃과 히다카 산맥. 12월 1~25일은 상행 마지막 15:00이라 도착하자마자 올라가요.',mv:'리조트 센터에서 곤돌라 약 13분',cost:'더 타워 투숙객 무료 (일반 ¥2,500)',tip:'KUMO Cafe에서 무효 초콜릿(¥1,000). 15일 아침 날씨가 더 맑으면 한 번 더.'},
+ {t:'15:30',h:'토마무 더 타워 체크인',sub:'트윈 스탠다드 · (비공개)',cost:'숙박세는 현지에서 따로',tip:'프리패스(미나미나 비치·키린노유 무료) 받기.',q:'星野リゾート トマム ザ・タワー'},
+ {t:'16:00',h:'미나미나 비치',pid:'t3',why:'실내 30도 일본 최대 파도풀. 밖은 영하인데 안은 여름.',mv:'리조트 셔틀',cost:'투숙객 무료 (튜브 대여 등은 유료)',tip:'20시 마감. 수영복 챙기기. 저녁 예약 시간에 맞춰 17:45쯤 나와요.'},
+ {t:'18:30',h:'뷔페 다이닝 hal (저녁 뷔페)',pid:'h1',why:'"게 × 연어" 콘셉트의 해산물 중심 뷔페. 더 타워에서 연결 통로로 5분이고 물의 교회 바로 옆이에요.',mv:'더 타워에서 연결 통로 도보 약 5분',cost:'대인 ¥5,500 (2026 그린시즌 공시 기준, 겨울 요금은 예약할 때 확인)',tip:'저녁은 90분 완전 예약제. 30일 전부터 웹 예약이고 피크 시간은 빨리 차요. 취소료 전날 50%, 당일 100%. 디저트 운카이 파르페 추천.'},
+ {t:'20:30',h:'물의 교회',pid:'t8',why:'안도 다다오 설계. 일반 관람은 밤 20:30~21:30만. hal에서 바로 옆이에요.',mv:'hal에서 도보 약 3분',cost:'무료',tip:'20분 전부터 줄 서면 앞자리. 21시 이후엔 한산해요.'}
+ ]},
+{id:'15',d:'12/15',wd:'화',base:'tom',where:'토마무 종일',hotel:'토마무 더 타워 · 조식 포함',hi:-1,lo:-12,
+ notes:[['ice','오늘의 포인트','오전엔 맑으면 무효 테라스 한 번 더(투숙객 무료), 점심은 리조트 안 스프카레 GARAKU, 오후 눈 액티비티, 저녁엔 노천탕 뒤 호타루 스트리트.'],['lilac','눈 활동은 미리 예약','설상 액티비티는 대부분 12월 중순쯤부터 시작해요. 스키 레슨이나 스노 액티비티는 일정 확정되면 바로 예약하세요.']],
+ ev:[
+ {t:'07:30',h:'더 타워 조식',sub:'조식 포함'},
+ {t:'09:00',h:'무효 테라스 (맑으면 한 번 더)',pid:'t1',why:'서리꽃은 맑고 추운 아침에 가장 잘 보여요. 14일에 흐렸다면 꼭.',mv:'셔틀로 리조트 센터 → 곤돌라 약 13분',cost:'투숙객 무료'},
+ {t:'11:30',h:'스프카레 GARAKU ~토마무의 숲~',pid:'gk',why:'삿포로 줄 서는 스프카레 GARAKU와 협업한 리조트 안 가게. 홋카이도 식재료를 듬뿍 넣었어요.',mv:'더 타워에서 호타루 스트리트까지 도보 약 5분',cost:'점심 1인 ¥2,500 안팎',tip:'예약을 받지 않아요. 11시 오픈 직후가 덜 붐벼요. 35석.'},
+ {t:'13:00',h:'스노 액티비티 · 스키 레슨',pid:'t7',why:'스키를 안 타도 스노모빌, 설피 산책 등 할 게 많아요.',cost:'프로그램마다 다름',tip:'예약 필요한 프로그램이 많아요.'},
+ {t:'15:30',h:'해 지기 전 눈밭 사진',why:'4시면 어두워져요. 눈 하트 사진은 이때.'},
+ {t:'17:00',h:'키린노유 (노천탕)',pid:'t4',why:'숲으로 둘러싸인 노천탕(온천은 아니에요). 밤엔 별이 보여요.',mv:'리조트 셔틀',cost:'투숙객 무료'},
+ {t:'19:00',h:'마지막 저녁 · 호타루 스트리트',pid:'t6',why:'라멘(다케조), 스테이크(카마로), 해산물 덮밥(GIN), 버거(츠키노) 중 골라요. 뷔페가 또 당기면 니니누프리(예약 불가, 고기 중심, ¥5,500).',cost:'1인 ¥2,000~5,000'}
+ ]},
+{id:'16',d:'12/16',wd:'수',base:'tom',where:'귀국',hotel:'',hi:-1,lo:-12,
+ notes:[['ice','면세품 환급','공항에서 짐 부치기 전에 세관 확인을 받아야 해요. 면세로 산 물건은 꺼내기 쉬운 가방에.']],
+ ev:[
+ {t:'08:00',h:'더 타워 조식 · 짐 정리'},
+ {t:'10:20',h:'체크아웃',sub:'11시까지 · 더 타워 로비'},
+ {t:'10:40',h:'리조트 버스 704 → 신치토세공항',sub:'더 타워 10:40 → 국내선 터미널 12:50 · 예약 필요',why:'호텔 앞에서 타서 공항 앞에 내려요. 짐 들고 미나미치토세에서 갈아탈 필요가 없어요.',tip:'고속도로가 막히면 근처 JR역에서 내려줄 수 있어요. 눈이 많이 오는 날엔 프런트에 운행 여부를 물어보세요.'},
+ {t:'13:00',h:'공항 점심 · 국내선 터미널 쇼핑',pid:'a1',why:'로이스, 시로이 코이비토, 키노토야, 이치겐 공항점이 다 모여 있어요. 시간이 넉넉해요.',tip:'키노토야 우유 소프트는 대기가 10~30분이에요.'},
+ {t:'15:00',h:'국제선 터미널: 세관 확인 → 체크인',why:'수속 마감은 15:55예요.'},
+ {t:'16:55',h:'KE770 출발',sub:'비행 3시간 15분'},
+ {t:'20:10',h:'인천공항 제2터미널 도착',tip:'1인 800달러 넘게 샀으면 자진신고.'}
+ ]}
+];
+
+const ALTS={
+'11':[['저녁 · 토리톤 대기가 너무 길면',[['g77','삿포로역 지하 스프카레. 21시까지'],['p1','새벽 3시까지 하는 새우 라멘'],['g51','삿포로역 근처 우니 전문. 21:30까지'],['g38','저렴한 해산물 이자카야. 현금만'],['g48','금요일 영업하는 오마카세 (예약 필수)']]],['밤 · 디저트',[['g41','금요일 20시~자정만 여는 젤라토']]]],
+'12':[['아침 · 일찍 일어나면',[['g73','니조시장 8시 오픈 해산물 덮밥'],['g52','니조 시장 맞은편, 7시부터 대기 없이']]],['점심 · 샤바조 대신',[['p6','스아게+ 본점 (스스키노). 토요일 11시 오픈'],['g70','오다시 식당 · 다시 육수 스프카레, 다누키코지'],['g57','스프카레 사마 · 다누키코지 안'],['g72','토시 함바그 · 현금만, 오픈런'],['g82','일립암 미소라멘 (삿포로역 지하)']]],['오후 · 다른 선택',[['p15','호헤이칸 · 나카지마 공원 (17시까지)'],['p16','두대불 (겨울 10~15시, 멀어요)']]],['저녁 · 다른 징기스칸',[['g55','아라타나루 본즈 · 구글맵 4.9, 전날 예약 권장'],['p35','마사진 · 구글맵 4.8, 구루나비 예약'],['g37','다루마 본점 · 예약 불가, 근처 분점은 대기 짧음']]],['저녁 · 징기스칸 말고',[['g53','효우세츠노몬 · 게 코스'],['g54','텐푸라 코바시 · 덴푸라 코스, 전날까지 예약'],['g49','스시 요시마사 · 오마카세']]],['밤 · 시메 파르페 대신',[['g41','라 조스트라 · 토요일 20시~자정 젤라토'],['g60','이자카야 아이요 · 새벽 1시까지'],['g71','바구바구 · 새벽 3시까지 야식 스프카레']]]],
+'13':[['코스 · 반나절만 하고 싶으면',[['!릴스 추천 순서: 오타루역 → 운하 → 사카이마치 → 키타이치 홀 → 르타오·오르골당 → 미나미오타루역','오타루역에서 운하까지 걸어서 10분, 끝나는 오르골당에서 미나미오타루역까지 7분이라 점심 후 삿포로로 돌아와 오후를 쓸 수 있어요. 대신 해 질 녘 운하와 크루즈는 빠져요.']]],['오타루 점심 · 돈베에 대신',[['p8','우니동 (오타루점, 구글맵 4.8). 대기 1시간 반'],['g43','운하 옆 창고 건물 양조장 펍. 11시부터']]],['크루즈 대신',[['p23','배 대신 해 질 녘 운하 산책. 가스등은 일몰 16시쯤 켜져요']]],['저녁 · 일립암 대신',[['p28','아부리야 · 이자카야·스시, TR빌딩 10층 (구글맵 3.9)'],['g77','삿포로역 지하, 일요일 영업 · 구글맵 4.6. 줄은 빨리 줄어요'],['g51','삿포로역 근처, 일요일 영업 · 저녁 17:30부터'],['g60','스스키노 이자카야 · 구글맵 4.7 · 일요일 24시까지'],['g61','스스키노 이자카야 · 구글맵 4.4 · 일요일 17~23시'],['g49','일요일 영업(구글맵 기준). 18시부터']]]],
+'14':[['아침 · 장외시장 대신',[['g73','니조시장 오이소 2호점 · 월요일 8시 오픈, 숙소에서 더 가까워요'],['g52','사카나야노 다이도코로 · 니조시장 맞은편 7시부터'],['p11','센슈안 야와모찌 · 11시부터라 오늘은 빠듯해요']]],['이동 · 오조라 5호 대신',[['!JR 특급 토카치 3호 · 삿포로 10:45 → 토마무 12:29','조금 더 일찍. 장외시장을 빨리 끝내면 가능해요.'],['!JR 특급 오조라 7호 · 삿포로 13:57 → 토마무 15:26','삿포로에서 점심(토리톤 등)까지 먹고 싶다면. 대신 무효 테라스는 15일로.'],['!리조트 버스 7701 · 07:50 → 10:55','버스는 아침 한 편뿐이라 14시 도착에는 맞지 않아요.']]]],
+'15':[['저녁 · 다른 선택',[['n1','숲속 레스토랑 니니누프리 · 고기·치즈 중심 뷔페 ¥5,500, 예약 불가']]],['오후 · 액티비티 대신',[['t3','하루 종일 따뜻한 실내 파도풀'],['t2','KUMO Cafe · 무효 테라스 위 카페']]],['밤',[['t8','물의 교회 한 번 더 · 20:30~21:30']]]],
+'16':[['이동 · 버스 704 대신',[['!리조트 버스 706 · 더 타워 12:40 → 공항 14:50','리조트에서 점심까지 먹고 출발. 공항에서 세관 확인과 체크인까지 1시간 남짓이라 쇼핑 시간은 거의 없어요.'],['!JR 특급 + 미나미치토세 환승','토마무역까지 셔틀, 1시간 13분~. 약 ¥8,700. 짐 들고 한 번 갈아타요.']]],['공항 점심',[['g78','이치겐 공항점 (구글맵 3.9, 본점보다 짜다는 평)'],['g42','가라쿠 공항점'],['p9','키노토야 우유 소프트']]]]
+};
+const AREAS=[['sap','삿포로 시내에 있을 때','11일(금) – 14일(월) 오전'],['ota','오타루 가는 날','13일(일)'],['out','삿포로 외곽','시간 나면 · 반나절씩'],['tom','토마무에 있을 때','14일(월) – 16일(수) 오전'],['air','신치토세공항','11일 도착 · 16일 출발'],['bie','비에이·후라노 투어를 간다면','아직 미정 · 하루 통째로'],['etc','이번 동선 밖','다른 도시 · 숙소 후보였던 곳']];
+/* status: d=일정 날짜id, a=대안 날짜id, n=미포함 */
+const P=[
+['p1','sap','에비소바 이치겐 총본점','음식','えびそば一幻 総本店','새우 향 진한 라멘. 튀김가루를 풀어 먹고 주먹밥 추가 추천','11:00~03:00 (L.O. 02:30), 부정기 휴무','늦게까지 해서 밤 라멘으로 좋음. 신치토세공항에도 지점','a11','',[['mungnyambot','https://www.instagram.com/mungnyambot/reel/DfzDRGaCy5Z/']]],
+['p2','sap','라멘 신겐 미나미6조점','음식','らーめん信玄 南6条店','삿포로 3대 미소라멘으로 소개. 볶음밥도 같이','11:00~01:00','항상 웨이팅. 스스키노역에서 걸어서 10분. 현금만','a12','',[['naraland.s2','https://www.instagram.com/naraland.s2/reel/DcF-QIkhdC0/']]],
+['p3','sap','카라이라멘14 미나미구치본점','음식','辛いラーメン14 札幌南口本店','칼칼한 매운 미소라멘. 현금만','월~토 11~15·17~21시, 일 11~15시 (구글맵 기준. 일요일 휴무라는 정보도 있어 확인 필요)','삿포로역 남쪽 출구 근처','n','일 휴무 가능',[['urang.co.kr','https://www.instagram.com/urang.co.kr/reel/DfCOXNUz8nm/']]],
+['p4','sap','스프카레 라마이 중앙점','음식','スープカレー RAMAI 札幌中央店','올린 사람 기준 스프카레 원톱. 대기가 짧은 편','11:30~23:00, 무휴','늦게까지 해서 첫날 저녁 대안','a11','',[['naraland.s2','https://www.instagram.com/naraland.s2/reel/DcF-QIkhdC0/']]],
+['p6','sap','스프카레 스아게+ 본점','음식','Soup Curry Suage+ 本店','오픈런해도 웨이팅. 바로 옆 2호점이 수월','평일 11:30~, 토·일 11:00~ (21시 전후 마감), 무휴','스스키노역 도보 2~3분. 1층 번호표 기계','a12','',[['urang.co.kr','https://www.instagram.com/urang.co.kr/reel/DfCOXNUz8nm/']]],
+['p7','sap','히츠지자 (양자리)','음식','札幌 羊座','징기스칸. 잡내 없는 양고기, 마지막에 시메 스프','매일 16:00~23:00 (구글맵 기준)','#pr 광고 게시물. 미나미6조 니시5 에리오 스스키노 빌딩 1·2층','d12','',[['sapporo.natto','https://www.instagram.com/sapporo.natto/reel/De_YR5yzI1j/']],'토요일 저녁이라 구글맵으로 미리'],
+['p8','sap','요이치야 (우니동)','음식','うに専門店 世壱屋','오타루 우니동 가게, 삿포로에도 생김. 우니가 달다는 후기','오타루 운하점 10:00~17:00 (구글맵 기준)','삿포로점·오타루점 중 일정에 맞는 곳으로','a13','',[['naraland.s2','https://www.instagram.com/naraland.s2/reel/DcF-QIkhdC0/']]],
+['p10','sap','키타카로 삿포로 본관 (카페)','카페·디저트','北菓楼 札幌本館','안도 다다오가 리모델링한 옛 도서관. 디저트 한 상 + 음료','매장 10~18시, 2층 카페 11~16시 (카페 화 휴무)','14시 이후 식사 불가, 15:20쯤 줄 마감. 오픈런 추천','d12','화 휴무',[['naraland.s2','https://www.instagram.com/naraland.s2/reel/DcF-QIkhdC0/']]],
+['p11','sap','센슈안 도큐점 야와모찌','카페·디저트','札幌千秋庵 さっぽろ東急店','이 지점에서만 파는 팥 찹쌀떡 1개 170엔','매장 10~20시, 야와모찌는 11시부터','삿포로역 앞 도큐백화점 지하 1층','a14','',[['naraland.s2','https://www.instagram.com/naraland.s2/reel/DfpNX73BcYA/']]],
+['p12','sap','시메 파르페','카페·디저트','締めパフェ','술 마신 뒤 파르페로 마무리하는 밤 문화','—','릴스에 가게 이름이 안 나와서 따로 골라야 함','n','',[['pporo_lee','https://www.instagram.com/pporo_lee/reel/DeRGO0Np5aE/']]],
+['xmas','sap','뮌헨 크리스마스 마켓','관광','ミュンヘン・クリスマス市 大通公園2丁目','핫와인, 소시지, 크리스마스 소품 노점','11/20~12/25, 11:00~21:00 (주문 마감 20:45)','오도리 공원 2초메, 오도리역에서 걸어서 5분','d11','',[]],
+['p13','sap','삿포로 TV타워 · 화이트 일루미네이션','관광','さっぽろテレビ塔','오도리 공원과 일루미네이션이 한눈에 보이는 전망대','전망대 09:00~22:00, 일루미네이션 16:30쯤 점등','일루미네이션은 11/20부터, 회장마다 끝나는 날이 달라요','a12','',[['nazacca','https://www.instagram.com/nazacca/reel/DcixEriNuz6/']]],
+['p14','sap','홋카이도청 구 본청사 (아카렌가)','관광','北海道庁旧本庁舎 赤れんが庁舎','붉은 벽돌 역사 건물','08:45~21:00, 입관료 300엔','2025년 7월 리뉴얼 재개관. 팔각탑 투어는 별도 요금','d12','',[['urang.co.kr','https://www.instagram.com/urang.co.kr/reel/DfCOXNUz8nm/']]],
+['p15','sap','호헤이칸 · 나카지마 공원','관광','豊平館','일본에서 가장 오래된 서양식 목조 호텔 건물','09:00~17:00 (릴스 기준)','휴관일은 확인 필요','a12','',[['nazacca','https://www.instagram.com/nazacca/reel/DcixEriNuz6/']]],
+['p9','air','키노토야','카페·디저트','きのとや 新千歳空港','공항 아이스크림 총선거 농후함 1위 우유 소프트','국내선 2층 08:00~20:00 (구글맵 기준)','신치토세공항 국내선 지점에서 출국 전에','d16','',[['naraland.s2','https://www.instagram.com/naraland.s2/reel/DcF-QIkhdC0/']]],
+['a1','air','신치토세공항 쇼핑','쇼핑','新千歳空港 国内線ターミナル','로이스 초콜릿 월드, 시로이 코이비토, 롯카테이, 이치겐 공항점','매장마다 다름','국내선 터미널 2층 쇼핑 구역. 국제선과 연결 통로로 이어져요','d16','',[]],
+['g78','air','에비소바 이치겐 공항점','음식','えびそば一幻 新千歳空港店','본점과 같은 새우 라멘','09:00~21:00 (구글맵 기준)','국내선 터미널 3층 라멘 도장. 9시 전부터 줄','a16','',[]],
+['p16','out','두대불 (아타마 다이부츠)','관광','頭大仏','안도 다다오 설계. 언덕 위로 대불 머리만 보이는 공간','11~3월 10:00~15:00','지하철 마코마나이역에서 버스 약 25분. 겨울엔 눈 덮인 언덕','a12','',[['nazacca','https://www.instagram.com/nazacca/reel/DcixEriNuz6/']]],
+['p17','out','모에레누마 공원','관광','モエレ沼公園','이사무 노구치가 공원 전체를 하나의 조각으로 설계','유리 피라미드 09:00~17:00, 겨울 월요일 휴관','시내에서 버스로 꽤 걸림. 겨울엔 썰매·크로스컨트리 스키','a12','월 휴관',[['nazacca','https://www.instagram.com/nazacca/reel/DcixEriNuz6/']]],
+['p18','etc','석수정 온천 료칸','숙소','石水亭','대욕장·프라이빗 온천은 만족, 식사는 별로였다는 후기','—','숙소 후보였던 곳. 삿포로역·공항 송영버스','n','',[['urang.co.kr','https://www.instagram.com/urang.co.kr/reel/DfCOXNUz8nm/']]],
+['p19','ota','키타이치 홀','카페·디저트','北一ホール 小樽','석유 램프 167개 카페. 개점 직후엔 램프 점등 작업도 볼 수 있어요. 미니 해산물 덮밥, 크림 젠자이','09:00~17:30 · 식사 메뉴 11:00~14:50 (리뷰 기준) · 피아노 연주 화~금','11:30쯤부터 줄 → 오전 추천. 기타이치 가라스 3호관 안. 개점 점등을 보려면 8:50부터 줄. 실내 플래시 금지','d13','',[['pporo_lee','https://www.instagram.com/pporo_lee/reel/DdTREDspdXL/']]],
+['p20','ota','오타루 오르골당 본관','쇼핑','小樽オルゴール堂 本館','오타루에서 가장 유명한 오르골 박물관','09:00~18:00 (릴스 기준)','메르헨 교차로. 미나미오타루역 도보 약 7분, 오타루역 약 23분','d13','',[['nazacca','https://www.instagram.com/nazacca/reel/DcixEriNuz6/']]],
+['p21','ota','르타오 본점','카페·디저트','ルタオ 本店','더블 프로마주 치즈케이크','09:00~18:00 (구글맵 기준)','','d13','',[['urang.co.kr','https://www.instagram.com/urang.co.kr/reel/DfCOXNUz8nm/']]],
+['p22','ota','사카이마치도리 상점가','쇼핑','堺町通り 小樽','눈 쌓인 거리 사진. 유리 공방, 르타오 같은 디저트 가게 구경','—','운하에서 이어지는 산책 코스','d13','',[['urang.co.kr','https://www.instagram.com/urang.co.kr/reel/DfCOXNUz8nm/']]],
+['p23','ota','오타루 운하','관광','小樽運河','야경도 예쁘지만 낮 풍경이 더 감성','—','오타루역에서 바다 쪽(주오도리)으로 걸어서 약 10분. 가스등은 해 질 녘에 켜져요','d13','',[['urang.co.kr','https://www.instagram.com/urang.co.kr/reel/DfCOXNUz8nm/']]],
+['p24','ota','스미요시 쪽 기찻길 포토존','포토존','住吉 小樽 線路','오타루 기찻길 포토존','—','미나미오타루역에서 더 가까움','d13','',[['urang.co.kr','https://www.instagram.com/urang.co.kr/reel/DfCOXNUz8nm/']]],
+['p25','ota','돈베에 오타루 운하점','음식','丼兵衛 小樽運河店','해산물 덮밥','10:00~17:00 (구글맵 기준)','','d13','',[['urang.co.kr','https://www.instagram.com/urang.co.kr/reel/DfCOXNUz8nm/']]],
+['p26','ota','사와와 오타루점','카페·디저트','さわわ 小樽店','오타루 루트 디저트. 말차 아이스크림','09:30~17:30 (구글맵 기준)','','d13','',[['urang.co.kr','https://www.instagram.com/urang.co.kr/reel/DfCOXNUz8nm/']]],
+['p27','ota','카마에이 어묵공장','음식','かま栄 工場直売店','갓 만든 어묵 (내 구글맵 메모)','09:00~18:00 (구글맵 기준)','사카이마치도리에 있음','d13','',[['urang.co.kr','https://www.instagram.com/urang.co.kr/reel/DfCOXNUz8nm/']]],
+['p28','ota','아부리야','음식','炙屋 札幌駅南口','이자카야·스시. 릴스 오타루 루트의 마지막 저녁','평일 17~22시, 토·일 16~22시 (구글맵 기준)','삿포로역 남쪽 출구 TR빌딩 10층 → 돌아와서 저녁','a13','',[['urang.co.kr','https://www.instagram.com/urang.co.kr/reel/DfCOXNUz8nm/']]],
+['t1','tom','무효 테라스 (서리꽃 전망대)','관광','霧氷テラス トマム','해발 1,088m. 서리꽃 핀 나무와 히다카 산맥','12/1~25 곤돌라 09:00~마지막 상행 15:00 (하행 15:30)','곤돌라 왕복 ¥2,500, 더 타워 투숙객 무료. 12월 서리꽃 발생률 72% (2025~26 기준)','d14','',[]],
+['t2','tom','KUMO Cafe','카페·디저트','KUMO Cafe トマム','무효 테라스 위 실내 카페. 무효 커피, 무효 초콜릿','곤돌라 운행 시간 안 (구글맵의 5:00~8:30은 여름 운해 시즌 시간)','무효 초콜릿 ¥1,000. 예약 안 받아요. 좌석이 적어요','d15','',[]],
+['t3','tom','미나미나 비치','체험','ミナミナビーチ トマム','실내 30도 이상, 일본 최대 파도풀','11:00~20:00 (구글맵 기준)','숙박객은 프리패스로 무료. 문신 노출 금지','d14','',[]],
+['t4','tom','키린노유','체험','木林の湯 トマム','숲에 둘러싸인 노천탕(온천 아님)','15:00~23:00 (구글맵 기준)','미나미나 비치 안. 수건 대여 무료','d15','',[]],
+['t6','tom','호타루 스트리트','음식','ホタルストリート トマム','리조트 안 통나무 레스토랑 거리','11:00~23:00 (구글맵 기준, 가게마다 다름)','더 타워 근처. 지붕 있는 통로로 연결','d14','',[]],
+['t7','tom','스노 액티비티 (GAO 아웃도어 센터)','체험','GAOアウトドアセンター トマム','스노모빌, 말 타기, 스키 레슨 등','프로그램마다 다름','대부분 12월 중순쯤부터 운영. 예약 필요한 게 많아요','d15','',[],'일정 확정되면 바로'],
+['t8','tom','물의 교회 (Chapel on the Water)','관광','水の教会 トマム','안도 다다오 설계. 연못 위 십자가가 큰 유리창 너머로 보이는 교회','일반 관람 12/1~4/4 20:30~21:30 (마지막 입장 21:25)','낮엔 결혼식이 있어 들어갈 수 없어요. 숲길을 5분쯤 걸어가야 해요. 일정은 예고 없이 바뀔 수 있어요','d14','',[]],
+['g37','sap','징기스칸 다루마 본점','음식','成吉思汗だるま 本店','1954년 창업한 스스키노 노포. 카운터 14석, 생 머튼','17:00~05:00, 무휴','예약이 안 돼서 줄 서야 해요. 본점 줄이 길면 2분 거리 분점 3곳이 대기 없이 같은 메뉴라는 리뷰','a12','',[]],
+['g38','sap','루쿠&우오헤이','음식','瑠玖&魚平','내 메모: 임연수 구이, 문어 튀김. 생선국 무료 리필','평일 11:30~14:30 / 16:00~22:30, 주말 11:30~22:30 (구글맵 기준)','다누키코지 6초메 서쪽 끝. 낮술도 가능. 현금만','a11','',[]],
+['g39','sap','호테이 본점','음식','中国料理 布袋 本店','중화요리. 잔기(닭튀김)가 유명','11:00~14:30 / 17:00~21:30 (구글맵 기준)','미나미1조 니시9. 현금만','a12','',[]],
+['g40','sap','니조 시장','음식','二条市場','해산물 덮밥, 게, 우니','07:00~17:00 (구글맵 기준, 가게마다 다름)','아침 먹기 좋아요. 버스센터마에역 도보 3분','a12','',[]],
+['g70','sap','오다시 식당 다누키코지 본점','음식','極上だしスープカレー おだし食堂 札幌大通狸小路 本店','가쓰오부시·라우스 다시마 육수 스프카레. 육수 한 모금 → 밥을 살짝 적셔서 → 토로로 다시마·김으로 맛 바꾸기','11:00~15:00 / 17:30~21:00 (구글맵 기준)','미나미2조 니시1 3층','a12','',[['harucine','https://www.instagram.com/harucine/reel/De3-a8TSLnP/']]],
+['g71','sap','스프카레 바구바구 스스키노 본점','음식','札幌スープカリーばぐばぐ すすきの本店','구글맵에 새로 저장한 스프카레. 늦게까지 하는 야식용','17:30~03:00, 일 휴무 (구글맵 기준) · 점심 영업 없음','스스키노 미나미5조 니시3, 2층. 라멘 요코초 근처','a12','일 휴무',[]],
+['g72','sap','토시 함바그','음식','토시 함바그 삿포로','함바그 그랑프리 금상. 뜨거운 철판에 나오는 육즙 함바그. 와사비·데미글라스, 치즈 추가 필수라는 후기','11:00~15:00 / 17:30~21:00, 목은 점심만, 일 휴무 (구글맵 기준)','현금만. 구글맵엔 10층으로 나올 수 있지만 실제는 지하 1층. 개점 전에 이름 적고 대기. 미나미1조 니시2','a12','일 휴무',[['enjoy_sol__','https://www.instagram.com/enjoy_sol__/reel/DgPR12OpB2i/']]],
+['g73','sap','오이소 니조시장 2호점','음식','Ohiso Nijo Market 2nd Store','니조시장 아침 해산물 덮밥. 8시 오픈이라 웨이팅 많은 곳 대신 바로 가라는 후기','08:00~15:00, 화 휴무 (구글맵 기준)','#제작지원(광고) 게시물. 네이버페이 결제 가능. 미나미3조 히가시2','a14','화 휴무',[['yeye.trip','https://www.instagram.com/yeye.trip/reel/DgSKnUvzzGi/']]],
+['g74','sap','토리톤스시 기타8조점 (KITA8)','음식','回転寿し トリトン 北８条光星店','회전초밥. 대기 걸고 근처 아리오 쇼핑몰·삿포로 맥주박물관 구경 추천','매일 11:00~22:00 (구글맵 기준)','삿포로역 북쪽, 숙소에서 걸어서 15~20분. 주말엔 3시간 넘게 기다렸다는 댓글도. 오픈 1시간 전이나 15~16시쯤 가면 덜 기다린다는 댓글. 전화 좌석 예약 불가','d11','',[['momthly_','https://www.instagram.com/momthly_/reel/De4ORQgyNGT/'],['bodol_trip','https://www.instagram.com/bodol_trip/reel/DaCwgqsBG6F/']]],
+['g76','sap','코코노 스스키노 2층 테라스 (닛카 간판 포토존)','포토존','COCONO SUSUKINO','스스키노 교차로 닛카 위스키 간판 아저씨와 눈높이가 맞는 구도. 횡단보도 인파를 피해 독사진 가능','건물 10:00~24:00 (구글맵 기준)','스스키노역 바로 앞','n','',[['tt_sobi','https://www.instagram.com/tt_sobi/reel/DgPLKnvJ4_n/']]],
+['g52','sap','사카나야노 다이도코로 니조시장 본점','음식','魚屋の台所 二条市場本店','니조 시장 맞은편 해산물 덮밥','매일 07:00~17:00 (구글맵 기준)','','a12','',[]],
+['g41','sap','젤라테리아 라 조스트라','카페·디저트','GELATERIA La Giostra Sapporo','밤에만 여는 젤라토. 시메 디저트 후보','금·토 20:00~24:00만 (구글맵 기준)','카드 결제만 된다는 리뷰. 30분~1시간 줄','a12','금·토만',[]],
+['g42','sap','스프카레 가라쿠','음식','スープカレー GARAKU 札幌本店','줄이 가장 긴 스프카레로 꼽히는 곳','11:30~15:00 / 17:00~20:30 (구글맵 기준, 스프 소진 시 마감)','삿포로역 쪽 sitatte sapporo점이 대기가 짧아요. 공항에도 지점','a12','',[]],
+['g48','sap','스시사이 와키치','음식','鮨菜 和喜智','미슐랭 2스타로 소개된 오마카세 스시','화~토 18:00~22:30, 일·월 휴무 (구글맵 기준)','마루야마공원역 근처 · 저녁 약 36,000엔','a11','일·월 휴무',[]],
+['g49','sap','스시 요시마사','음식','すし 嘉まさ 札幌','오마카세 스시. 6,500·9,000·14,000엔 코스','화~일 18:00~23:00, 월 휴무 (구글맵 기준. 예전에 찾은 정보와 달라서 예약할 때 확인)','미나미3조 니시4. 홈페이지 예약','a13','월 휴무',[]],
+['g51','sap','우니 무라카미 삿포로점','음식','うにむらかみ 札幌店','우니 전문','매일 11:30~14:00 / 17:30~21:30','삿포로역 근처 (기타3조 니시4)','a14','',[]],
+['g53','sap','효우세츠노몬','음식','氷雪の門 札幌','게 요리','평일 11~15·16:30~22:30, 주말 11:00~22:30','스스키노','a12','',[]],
+['g54','sap','텐푸라 코바시','음식','天ぷら こばし 札幌','덴푸라 코스. 카운터 9석','구글맵 기준 점심 화·수·목·금·토 12~13시, 저녁 월·화·목·금·토 17:00~20:30, 일 휴무','코스 5,000·7,000·9,500엔, 전날까지 예약. 구글맵 위치가 뒷문으로 안내되니 반대편 엘리베이터로','a12','일 휴무',[]],
+['g55','sap','아라타나루 본즈 스스키노 본점','음식','生ラムジンギスカン アラタナルボンズ すすきの本店','생양고기 징기스칸','매일 12:00~24:00 (구글맵 기준)','스스키노 미나미4조 니시4. 1인 1음료 필수','a12','',[]],
+['g56','sap','오쿠시바쇼텐 (본점)','음식','奥芝商店','스프카레','11:00~15:00 / 17:00~20:30, 월 휴무','삿포로역 역앞점은 매일 열어요(따로 있어요)','n','월 휴무',[]],
+['g77','sap','오쿠시바쇼텐 역앞 소세지','음식','奥芝商店 駅前創成寺','새우 육수 스프카레. 최고의 스프카레라는 리뷰가 많아요','매일 11:00~15:00 / 17:00~21:00 (구글맵 기준)','삿포로역 지하 파르타운(홋쿠렌 빌딩 B1). 줄 서는 동안 주문받고, 일행이 다 와야 받아줘요','a13','',[]],
+['g57','sap','스프카레 사마 오도리점','음식','スープカレー SAMA 札幌大通店','스프카레. 채소 17종 비건 메뉴도 있어요','11:30~15:00 / 17:00~21:30 (구글맵 기준)','다누키코지 에리오 2층. 한국어 메뉴','a12','',[]],
+['g58','sap','마스다우동','음식','増田うどん 札幌','우동','월~수 11~15시, 금~일 11~15·18~20시, 목 휴무','저녁은 금~일만. 현금만, 영어 메뉴 없음','a14','목 휴무',[]],
+['g59','sap','삿포로 라멘요코초','음식','元祖さっぽろラーメン横丁','스스키노 라멘 가게 골목','가게마다 다름','','a11','',[]],
+['g60','sap','이자카야 아이요 다누키코지 4초메점','바·술','居酒屋あいよ 狸小路4丁目店','이자카야. 해산물과 사케','16:00~24:00 (금·토 ~01:00)','주말 90분 제한. 계산서 확인하라는 리뷰','a12','',[]],
+['g61','sap','키타노유키미치','바·술','北の雪道 札幌','이자카야 (구 우미사쿠라). 게 크로켓','평일 17:30~23:00, 금·토 ~24:00, 일 17:00~23:00 (구글맵 기준)','미나미3조 니시4 지하 1층. 일본어 손글씨 메뉴','a13','',[]],
+['g62','sap','철판 이자카야 텟파치 오도리점','바·술','鉄板居酒屋 鉄八 札幌大通店','철판 이자카야','구글맵에서 확인','구글맵 검색이 마루야마 쪽 다른 가게로 나와서 같은 곳인지 확인하지 못했어요','n','',[]],
+['g63','sap','버드 워칭','바·술','Bird Watching Sapporo','바·비스트로','17:30~01:00 (금·토 ~02:00)','스스키노','a12','',[]],
+['g64','sap','비스트로 브라더스','음식','BISTRO BROTHERS Sapporo','비스트로. 오리 요리','14:00~22:00 (금·토 ~23:00)','무제한 음료 코스는 전날까지 예약','n','',[]],
+['g66','sap','시키노쿠라 본점','바·술','地酒と旬の肴 四季の蔵 本店','지역 술 이자카야','평일 점심·저녁, 토 저녁만, 일 휴무 (구글맵 기준)','삿포로역 근처 (기타2조 니시3)','n','일 휴무',[]],
+['g67','sap','아린코 오로라타운점','음식','ありんこ オーロラタウン店','주먹밥','매일 08:00~20:00 (구글맵 기준)','오도리 지하상가 오로라타운 안','a14','',[]],
+['g68','ota','오타루 운하 크루즈','관광','小樽運河クルーズ','약 40분 운하 크루즈. 데이 1,800엔 / 나이트 2,000엔 (2026년 10월 기준)','출발 15분 전까지 접수','중앙교 옆 매표소에서 출발. 저녁 나이트 크루즈는 미리 예약하는 게 마음 편해요','d13','',[['yeoreum_huga','https://www.instagram.com/yeoreum_huga/reel/De8cxA1hAKU/']],'해 질 녘(16시쯤) 편은 미리 예약'],
+['g69','ota','기타이치 가라스 3호관','쇼핑','北一硝子 三号館','사카이마치 거리 유리 공방. 키타이치 홀 카페가 이 건물 안에 있어요','구글맵에서 확인','','d13','',[['solotravellog','https://www.instagram.com/solotravellog/reel/DgLkLUpTaj9/']]],
+['g43','ota','오타루 맥주 오타루창고 No.1','바·술','小樽ビール 小樽倉庫No.1','운하 옆 창고 건물 양조장 펍','매일 11:00~22:00 (구글맵 기준)','오타루 운하 바로 옆','d13','',[]],
+['g45','out','조잔케이 온천','체험','定山渓温泉','삿포로시 미나미구 온천 마을','—','온천 당일치기 후보','a12','',[]],
+['g50','out','토리톤스시 히라기시점','음식','回転寿し トリトン 平岸店','회전초밥','매일 11:00~22:00','도요히라구, 시내 중심에서 떨어져 있어요','n','',[]],
+['g75','out','토리톤스시 토요히라점','음식','回転寿し トリトン 豊平店','회전초밥 130엔(세금 포함 143엔)부터. 보탄에비는 늦게 가면 품절, 콘마요 군함말이 추천. 한국어 태블릿 주문','매일 11:00~22:00 (구글맵 기준)','스스키노에서 도보 약 26분','n','',[['bodol_trip','https://www.instagram.com/bodol_trip/reel/DaCwgqsBG6F/']]],
+['g65','out','Parco Fiera','음식','Parco Fiera Sapporo','이탈리안. 직접 만든 햄과 내추럴 와인 코스','구글맵에서 확인','데이네구라 시내에서 꽤 멀어요','n','',[]],
+['g44','etc','야키토리 긴네코','음식','焼鳥専門ぎんねこ 旭川','야키토리','13:00~22:00, 월 휴무 (구글맵 기준)','삿포로가 아니라 아사히카와에 있어요','n','아사히카와',[]],
+['g47','etc','미도리노카제 리조트 기타유자와','숙소','緑の風リゾートきたゆざわ','온천 리조트','—','숙소 후보였던 곳','n','',[]],
+['t5','tom','아이스 빌리지','관광','アイスヴィレッジ トマム','얼음 돔 11개가 생기는 겨울 밤 마을','12/20~3/10 예정, 17:00~22:00','이번 일정(12/14~16)엔 아직 안 열어요','n','12/20 오픈',[]],
+['p29','bie','크리스마스트리 나무','포토존','クリスマスツリーの木','비에이 투어 코스','—','','n','',[['urang.co.kr','https://www.instagram.com/urang.co.kr/reel/DfCOXNUz8nm/']]],
+['p30','bie','탁신관','관광','拓真館','비에이 투어 코스 갤러리','—','','n','',[['urang.co.kr','https://www.instagram.com/urang.co.kr/reel/DfCOXNUz8nm/']]],
+['p31','bie','시키사이노오카','관광','四季彩の丘','사계채 언덕','—','','n','',[['urang.co.kr','https://www.instagram.com/urang.co.kr/reel/DfCOXNUz8nm/']]],
+['p32','bie','흰수염폭포 · 아이스크림 포토존','포토존','白ひげの滝','폭포와 대형 아이스크림 조형물','—','빨간 자판기 포토존은 줄이 길어요','n','',[['urang.co.kr','https://www.instagram.com/urang.co.kr/reel/DfCOXNUz8nm/'],['wish.park','https://www.instagram.com/wish.park/p/DfhmjQ6klgn/']]],
+['p34','bie','준페이','음식','じゅんぺい','새우튀김 덮밥','11:00~15:00 (구글맵 기준)','투어 고를 때 준페이 식당 예약 보장인지 확인','n','',[['urang.co.kr','https://www.instagram.com/urang.co.kr/reel/DfCOXNUz8nm/']]],
+['p35','sap','징기스칸 마사진 스스키노 본점','음식','北海道ジンギスカン MASAJIN すすきの本店','양고기. 유바리멜론 하이볼 추천','매일 17:00~23:00 (구글맵 기준)','스스키노 미나미4조 니시5. 릴스에선 비에이 투어 날 저녁으로 소개','a12','',[['urang.co.kr','https://www.instagram.com/urang.co.kr/reel/DfCOXNUz8nm/']],'꼭 예약하라고 강조'],
+['g80','sap','파르페, 코히, 사케, 사토 본점','카페·디저트','パフェ、珈琲、酒、佐藤 本店','시메 파르페 대표 가게. 시오캬라멜과 피스타치오(1,797엔)가 1번 인기','13:00~24:00, 금·토 ~01:00 (구글맵 기준)','미나미1조 니시2, 오도리역 34번 출구에서 1분. 예약 불가','d12','',[]],
+['g81','sap','스프카레 샤바조','음식','スープカレー しゃば蔵','양뼈로 육수를 내는 홋카이도 유일의 스프카레','11:30~15:00 / 17:00~22:00, 일요일·공휴일 휴무 (구글맵 기준)','삿포로 노스플라자 지하 1층, 지하보행공간(치카호) 직결. 키타카로 본관 바로 옆','d12','일 휴무',[]],
+['g82','sap','라멘 삿포로 일립암','음식','ラーメン札幌一粒庵','숙성 미소라멘. 교자닌니쿠(산마늘) 넣은 미소가 인기','11:00~15:00 / 17:00~21:00, 토 11~21시, 월 점심만, 화 휴무 (구글맵 기준)','삿포로역 지하 파르타운(홋쿠렌 빌딩 B1). 타베로그 라멘 百名店 2024·2025','d13','화 휴무',[]],
+['c1','sap','삿포로 시계탑','관광','札幌市時計台','1878년 지어진 옛 삿포로농학교 연무장. 삿포로 대표 사진 포인트','08:45~17:10, 입관 ¥200','겉에서 사진만 찍어도 충분. 안은 30분','d12','',[]],
+['m1','out','모이와산 로프웨이 (야경)','관광','もいわ山ロープウェイ','일본 신3대 야경. 로프웨이 + 미니 케이블카로 해발 531m 전망대','겨울(12~3월) 11:00~22:00, 상행 마지막 21:30','왕복 ¥2,100. 노면전차 로프웨이이리구치 정류장에서 무료 셔틀. 12/31·1/1 휴무, 강풍 시 운휴','n','',[]],
+['j1','out','장외시장 · 테이쇼쿠 메시야','음식','定食めし屋 札幌場外市場','시장 도매업자가 하는 식당. 개점~11시 한정 4품 덮밥 ¥2,200','07:00~13:00, 수요일 휴무 (구글맵 기준)','지하철 도자이선 니주욘켄역 도보 7분. 11시 이후엔 같은 덮밥이 ¥4,200','d14','수 휴무',[]],
+['t9','sap','다누키코지 상점가','쇼핑','狸小路商店街','지붕 덮인 약 900m 상점가. 드럭스토어·기념품·돈키호테','가게마다 다름','오도리와 스스키노 사이, 눈 오는 날 쇼핑하기 좋아요','d12','',[]],
+['h1','tom','뷔페 다이닝 hal','음식','ビュッフェダイニング hal トマム','"게 × 연어" 콘셉트의 해산물 중심 저녁 뷔페. 디저트 운카이 파르페','저녁 17:30~21:00, 90분 완전 예약제 (2026 그린시즌 기준)','더 타워에서 연결 통로 5분, 물의 교회 옆. 웹 예약은 30일 전부터, 취소료 전날 50%·당일 100%','d14','',[],'30일 전부터 웹 예약'],
+['gk','tom','스프카레 GARAKU ~토마무의 숲~','음식','スープカレー GARAKU トマムの森','삿포로 GARAKU와 협업한 스프카레. 감칠맛 × 비밀 스파이스 × 일본식 육수','11:00~22:00 (L.O. 21:30), 2025-26 겨울 기준','호타루 스트리트. 예약 불가, 35석. 점심 ¥2,500·저녁 ¥3,500 안팎','d15','',[]],
+['n1','tom','숲속 레스토랑 니니누프리','음식','森のレストラン ニニヌプリ','고기·팜(치즈) 중심 뷔페. 눈앞에서 만드는 치즈','저녁 뷔페 대인 ¥5,500 (블로그 기준)','리조나레 토마무 쪽. 저녁 예약 불가, 줄 선 순서대로','a15','',[]],
+['p36','bie','닝구르 테라스','쇼핑','ニングルテラス','숲속 공방 거리','—','투어 일정에 포함되는지 확인','n','',[['urang.co.kr','https://www.instagram.com/urang.co.kr/reel/DfCOXNUz8nm/']]]
+].map(a=>({id:a[0],area:a[1],name:a[2],cat:a[3],ja:a[4],pt:a[5],hrs:a[6],tip:a[7],st:a[8],warn:a[9],reels:a[10],rsv:a[11]||''}));
+const PM=Object.fromEntries(P.map(p=>[p.id,p]));
+
+/* 구글맵 평점 · 리뷰 수 · 리뷰 요약 (2026.12.01 기준) */
+const GR={
+p1:['4.3','6,478','새우 육수가 진하다는 평이 대부분이에요. 에비시오(소금)가 깔끔하다는 추천이 많고, 줄은 빨리 줄어들어요.'],
+p2:['4.1','7,701','양이 아주 많아요. 15~16시에 가면 대기가 짧다는 팁. 볶음밥도 호평이고 현금만 받아요.'],
+p3:['4.4','606','맵기 단계를 고를 수 있고 튀김 마늘을 넣어 먹으라는 추천. 좌석 15석 정도라 회전이 빨라요.'],
+p4:['4.4','2,670','양이 많고 로봇이 서빙해요. 튀긴 브로콜리 추천. 국물이 싱겁다는 평도 있어요.'],
+p6:['4.2','6,111','1층 기계에서 번호표를 받고 폰 알림으로 대기해요. 새우 육수 베이스와 닭고기 호평.'],
+p7:['4.5','273','양고기 잡내가 없고 옷을 넣는 무료 사물함이 있어요. 구글맵으로 예약했다는 리뷰가 여러 건. 주문·청구 착오를 겪었다는 리뷰도 1건 있으니 계산서 확인.'],
+p8:['4.8','5,566','오타루 운하점 기준. 우니가 달고 신선하다는 평이 대부분이지만, 대기 1시간 반에 9,900엔 덮밥이 값어치를 못 한다는 혹평도 있어요.'],
+p10:['4.2','2,591','건물과 안도 다다오 인테리어가 핵심이고 디저트 세트는 무난해요. 14시 이후 식사 불가, 15:20쯤 줄 마감.'],
+p11:['4.0','27','야와모찌 식감이 좋고 너무 달지 않다는 평. 11시 판매 시작이라 일찍 가라는 후기.'],
+p19:['4.4','1,990','램프 분위기는 최고라는 평, 디저트 맛은 평범하다는 의견도 있어요. 개점 점등을 보려면 8:50부터 줄. 식사 메뉴는 11:00~14:50.'],
+p21:['4.3','3,993','더블 프로마주가 부드럽고 너무 달지 않다는 평. 미나미오타루역에서 오면 인파를 피한다는 팁. 소프트 아이스크림은 평범.'],
+p25:['4.4','546','양이 많고 가격이 적당하다는 평. 우니·게 덮밥과 고등어구이 추천.'],
+p26:['4.5','566','진한 말차 아이스크림 호평. 말차 라테는 미리 달게 만들어져 있어 너무 달다는 평.'],
+p27:['4.2','7,671','새우·오징어 어묵 추천. 늦게 가면 품절되고 식으면 기름져요. 무료 차가 있어요.'],
+p28:['3.9','526','서비스와 야경은 좋지만 가격이 높고 조림 소스가 달다는 평. 킹크랩 구이는 호평.'],
+p9:['4.3','519','우유 소프트 극찬. 대기 10~30분. 치즈 타르트도 맛있다는 평.'],
+g78:['3.9','3,570','줄이 늘 있어요. 국물이 진하고 짜다는 평이 있어서 본점보다 평점이 낮아요.'],
+p35:['4.8','4,280','고기 질과 서비스 모두 호평. 직원이 굽는 걸 도와줘요. 유바리 멜론 음료 추천.'],
+g37:['4.0','3,293','17시 개점 전부터 줄, 대기 1시간 이상. 좌석이 12석 안팎이고 빨리 먹고 나가는 분위기. 2분 거리 분점 3곳은 대기 없이 같은 메뉴라는 팁.'],
+g38:['4.0','2,602','저렴하고 생선국 무료 셀프. 해산물 덮밥 양이 많아요. 꼬치는 퍽퍽하다는 평. 현금만.'],
+g39:['4.2','2,284','잔기(닭튀김)는 극찬, 마파두부는 평범. 1,000엔 안팎으로 저렴하고 현금만.'],
+g40:['3.8','13,846','규모가 작고 관광지 가격이라는 평. 유명한 덮밥집은 줄이 길어요.'],
+g70:['4.5','1,300','다시 육수가 독특하고 채소가 좋다는 평. 맵기 1단계도 맵다는 리뷰. 치즈 모찌 추천.'],
+g71:['4.4','357','대기가 없고 늦게까지 해요. 양이 많고 재료·국물·맵기를 고를 수 있어요. 2층이라 입구 찾기가 조금 어려워요.'],
+g72:['4.3','791','개점 1시간 전쯤 가서 이름을 적으라는 팁. 육즙 많은 함바그와 샐러드 호평. 현금만.'],
+g73:['4.2','234','우니가 달고 대기가 짧은 편. 근처 매장 3곳의 번호표를 모두 받으라는 팁. 화요일 휴무.'],
+g74:['4.3','5,104','대기 2~3시간, LINE으로 순번 알림. 신선하다는 평이 많지만 기다린 만큼은 아니라는 평도 있어요.'],
+g52:['4.1','934','맞은편 유명 덮밥집보다 대기 없이 들어가요. 직원 응대는 사람마다 다르다는 평.'],
+g41:['4.3','305','금·토 밤에만 열어요. 맛은 호평, 30분~1시간 줄. 현금 안 받는다는 리뷰.'],
+g42:['4.3','5,470','튀긴 감자와 브로콜리 추천. 태블릿 주문. sitatte점(4.3, 리뷰 462)은 지하라 대기가 편해요.'],
+g48:['4.6','294','저녁 약 36,000엔. 셰프 솜씨와 그림 카드 설명 호평. 밥이 시다는 평 1건. TableCheck 예약.'],
+g49:['4.7','138','6,500·9,000·14,000엔 코스로 가성비 오마카세. 셰프가 친절하고 홈페이지로 예약해야 해요.'],
+g51:['4.2','1,944','우니가 달고 신선해요. 오픈 15분 전 도착 권장. 추가 주문을 권하는 편이고 가격이 높다는 평.'],
+g53:['4.3','1,810','게 코스와 개별실 호평. 털게는 살이 적고 먹기 어렵다는 평.'],
+g54:['4.3','91','6,000~7,000엔대 코스로 가성비 좋다는 평. 주인이 영어로 설명해줘요. 튀김옷이 아쉽다는 평 1건.'],
+g55:['4.9','2,954','직원이 고기를 구워주고 부위를 설명해줘요. 1인 1음료 필수, 전날 예약 권장. 입구 응대가 불친절했다는 평 1건.'],
+g56:null,
+g77:['4.6','7,014','최고의 스프카레라는 평이 많아요. 새우 육수와 함바그 추천, 스테이크는 질기다는 평. 18시쯤 가면 40분~1시간 대기.'],
+g57:['4.5','667','채소 17종 비건 메뉴, 한국어 메뉴가 있어요. 오픈 15분 전부터 계단까지 줄.'],
+g58:['4.3','641','면이 직접 뽑아 아주 쫄깃해요(턱이 아플 정도라는 평도). 영어 메뉴 없음, 현금만.'],
+g59:['4.1','2,959','줄 없는 집에 들어가도 된다는 평. 좁은 골목이라 비·눈 오는 날은 불편해요.'],
+g60:['4.7','2,656','현지인 위주로 붐비고 해산물이 신선해요. 주말 90분 제한, 계산서를 확인하라는 리뷰.'],
+g61:['4.4','517','게 크로켓과 회 극찬. 일본어 손글씨 메뉴지만 직원이 도와줘요. 예약 없이도 자리를 내줬다는 리뷰.'],
+g63:['4.2','265','분위기와 서비스는 좋지만 양과 맛이 아쉽다는 평. 무제한 음료가 가성비 좋다는 평.'],
+g64:['4.5','57','오리 요리 코스와 무제한 음료 호평. 트러플 버터 추천.'],
+g66:['3.9','199','가격이 조금 높고 테이블이 좁다는 평. 일요일 휴무.'],
+g67:['4.1','216','점보 주먹밥과 돈지루 추천. 주먹밥치고 가격은 있는 편.'],
+g43:['4.1','3,940','맥주는 좋다는 평. 음식은 미리 만들어 데워 나온 느낌이라는 평이 있어요.'],
+g50:['4.3','2,640','대기 30분~1시간. 신선하고 양이 많다는 평.'],
+g75:['4.3','4,848','대기 최대 2시간, LINE 알림. 늦으면 품절되는 메뉴가 많아요.'],
+g65:['4.4','89','직접 만든 햄과 내추럴 와인 페어링 코스 호평. 주차가 어려워요.'],
+g44:['4.2','1,067','야키토리 극찬. 대기가 길고 예약은 일본 번호가 필요하다는 리뷰.'],
+p34:['4.3','4,127','큰 새우튀김 호평. 단체 관광객이 몰려서 11시 전이나 13시 이후 추천.'],
+t2:['4.2','111','구름 케이크와 음료가 귀엽지만 다소 달다는 평. 실내 좌석이 적어요.'],
+g80:['4.2','1,984','파르페가 예술 작품 같다는 평. 평일 오후 3시 반이나 저녁 5시 반엔 대기가 없었고, 밤엔 1시간 기다렸다는 리뷰. QR로 주문해요.'],
+g81:['4.4','993','15가지 채소와 진한 육수 호평. 레몬을 밥에 짜 먹으라는 팁. 한국어 메뉴가 있어요.'],
+g82:['4.1','2,115','진하고 깊은 미소. 저녁엔 30분쯤 줄. 예약석이 있고 좌석 요금(100~200엔)이 붙는다는 리뷰. 짜면 조절해 달라고 하면 돼요.'],
+t3:['4.2','1,370','실내 파도풀이 30분마다 파도를 만들어요. 튜브 대여(1,600엔) 등 추가 요금이 많다는 평.'],
+t4:['3.4','142','노천탕 하나뿐이고 염소 냄새가 난다는 평. 온천이 아니에요.'],
+t8:['4.3','752','밤 분위기가 낮보다 훨씬 좋다는 평. 20분 전부터 줄 서야 앞자리, 21시 이후엔 단체가 빠져 한산해요.'],
+t1:['4.4','3,201','운해 테라스 기준 리뷰(여름). 날씨에 따라 감동이 크게 다르다는 평.'],
+j1:['4.4','423','개점~11시 4품 덮밥이 ¥2,200으로 가성비 최고라는 평. 우니 추가 ¥1,100. 사장님이 와사비 조금 얹어 먹으라고 권해요.'],
+t6:['4.2','383','지붕 있는 통로로 연결돼 있어요. 가격은 높지만 품질이 좋다는 평.']
+};
+const grTag=p=>{const g=GR[p.id];return g?`<span class="pill gold">★ ${g[0]} <small>(${g[1]})</small></span>`:''};
+
+const RVL={must:['예약 필수','red'],rec:['예약 추천','ice'],can:['예약 가능','mint'],line:['줄 서는 곳','peach'],free:['예약 필요 없음',''],q:['예약 확인 못 함','']};
+const RV={
+p1:['line','식권 사고 줄 서는 라멘집. 피크엔 1시간쯤 기다려요'],p2:['line','오픈 전부터 줄 서는 곳'],p3:['line','줄 서는 작은 라멘집. 현금만'],p4:['line','줄 서는 곳이지만 대기가 짧은 편이래요'],p6:['line','번호표를 받고 폰 알림으로 대기. 회전은 빠른 편'],
+p7:['can','구글맵에서 예약했다는 리뷰가 여러 건. 토요일 저녁이라 미리 예약하세요'],p8:['can','핫페퍼에서 요청 예약 가능 (오타루 운하점 · 오전 10시 타임만 · 전날 17시까지)'],
+p10:['line','2층 카페는 11시 오픈 전에 줄 서기'],p11:['free','포장 판매'],p12:['free','가게마다 달라요'],xmas:['free',''],p13:['free',''],p14:['free',''],p15:['free',''],p9:['free',''],a1:['free',''],g78:['line','9시 전부터 줄'],p16:['free',''],p17:['free',''],
+p19:['line','11시 30분쯤부터 줄이 생겨요. 오전에 가면 수월해요'],p20:['free',''],p21:['free',''],p22:['free',''],p23:['free',''],p24:['free',''],p25:['can','가게 공식 페이지에서 온라인 예약 가능'],p26:['free',''],p27:['free',''],
+p28:['can','잇큐 등에서 온라인 예약 가능 (136석)'],g68:['rec','공식 홈페이지에서 60일 전부터 예약. 출발 15분 전까지 접수. 12~3월엔 지붕과 시트 히터가 있는 배로 운항'],g69:['free',''],g43:['can','타베로그 등에서 좌석 예약 가능. 양조장 견학은 무료·예약 불필요'],
+p35:['rec','구루나비에서 넷 예약 가능. 릴스에서도 꼭 예약하라고 강조'],g37:['line','예약이 안 돼요. 개점(17시)에 맞춰 줄 서기'],g38:['can','핫페퍼·구루나비에서 좌석만 예약 가능 (1시간 45분)'],g39:['q','예약 정보를 찾지 못했어요'],g40:['free','시장이라 예약 없이 가요'],g52:['free','대기가 거의 없어요'],g41:['line','예약 없이 줄 서기 (30분~1시간)'],
+g42:['line','예약 대신 번호표(整理券)를 받고 LINE 알림을 기다리는 방식'],g48:['must','TableCheck 예약 필수 · 카드 등록 · 18:00/20:30 일제 시작 · 전날·당일 취소 100%, 2일 전 50%. 마루야마공원역 근처라 시내 중심과 떨어져 있어요'],
+g49:['rec','홈페이지에서 예약하라는 리뷰. 좌석이 적어요'],g51:['can','예약석 60%·자유석 40%. 저녁은 예약 없이도 들어갈 수 있다고 안내'],g53:['rec','전 좌석 예약제라는 안내도 있어요. 공식 홈페이지·구루나비·전화로 예약'],g54:['must','코스만 운영 · 전날까지 예약 필수 (구루나비·타베로그)'],
+g55:['rec','전날 예약하고 가면 바로 앉았다는 리뷰. 예약 없이 가면 1시간 자리만 받을 수 있어요'],g56:['line','줄 서는 스프카레집'],g77:['line','줄 서는 동안 주문받아요. 일행이 다 와야 해요'],g57:['line','오픈 전부터 계단까지 줄'],g58:['line','점심에 15분쯤 줄'],g59:['line','가게마다 줄 서기'],g60:['can','핫페퍼에서 좌석 예약 가능. 예약 없이 10분 대기했다는 리뷰'],g61:['can','예약 권장. 예약 없이도 자리를 내줬다는 리뷰'],g62:['q','예약 정보를 찾지 못했어요'],g63:['q','예약 정보를 찾지 못했어요'],g64:['can','당일 예약 가능, 무제한 음료 코스는 전날까지'],g66:['q','예약 정보를 찾지 못했어요'],g67:['free','포장해 가는 주먹밥집'],g70:['q','예약 정보를 찾지 못했어요'],
+g45:['free',''],g50:['line','현장 대기 접수 후 LINE으로 순서 확인'],g65:['q',''],
+t1:['free','곤돌라는 예약 없이 타요'],h1:['must','저녁 90분 완전 예약제 · 30일 전부터 웹 예약 · 피크 시간은 빨리 마감'],gk:['line','예약 불가. 오픈 직후가 수월'],n1:['line','저녁 예약 불가, 줄 선 순서대로'],j1:['free','예약 없이 가요. 11시 전에 가야 아침 할인'],m1:['free','예약 없이 탑승. 17~21시 우선 탑승권을 KKday 등에서 팔아요'],c1:['free',''],t9:['free',''],g80:['line','예약 불가. 평일 오후엔 대기 없고 밤엔 1시간 대기도'],g81:['can','핫페퍼에서 넷 예약 가능 (현지 블로그 기준)'],g82:['can','예약석이 있다는 리뷰 (좌석 요금 추가)'],t2:['free',''],t3:['free','프리패스로 입장'],t4:['free',''],t6:['q','레스토랑마다 달라요'],t7:['must','프로그램마다 미리 예약'],t8:['free','관람 시간에 가면 돼요'],
+p34:['q','비에이 투어를 고를 때 식당 예약 보장 여부 확인'],
+g71:['free','대기가 거의 없다는 리뷰'],g72:['line','개점 전에 이름 적고 대기. 현금만'],g73:['line','번호표 받고 대기. 대기가 짧은 편'],g74:['line','예약 대신 현장에서 대기 접수 → LINE으로 순서 알림. 순서를 놓쳐도 1시간 보류'],g75:['line','예약 불가. 현장 대기 접수 후 LINE으로 순서 확인'],g76:['free','']
+};
+const rvTag=p=>{const r=RV[p.id];if(!r||r[0]==='free'||(r[0]==='q'&&!r[1]))return '';const l=RVL[r[0]];return `<span class="pill ${l[1]}">${l[0]}</span>`};
+
+const RES=[['호텔 포르자 삿포로 스테이션','12/11 체크인 14:00 → 12/14 체크아웃 11:00 · 11~13일 Forza Double Room 금연((비공개)) · 13~14일 Double Room 금연((비공개)) · 13일 방 이동 가능'],['대한항공 KE769 · KE770','12/11 13:00 인천 → 15:45 신치토세 · 12/16 16:55 → 20:10 인천 · 예약번호는 개인 보관'],['토마무 더 타워 by 호시노 리조트','12/14 체크인 15:00~24:00 → 12/16 체크아웃 11:00 · 트윈 스탠다드 · 조식 포함 · 예약번호 (비공개) · 변경·취소 불가']];
+const BOOK=[
+['완료',[['fl','대한항공 KE769 · KE770','(비공개)',1],['h1','호텔 포르자 삿포로 스테이션 3박','(비공개) / (비공개)',1],['h2','토마무 더 타워 2박','(비공개)',1]]],
+['지금 바로 · 이번 주',[['tr1','14일 삿포로 → 토마무 교통 예약','JR 특급 오조라 5호(11:46) 지정석 · 에키넷 · 전석 지정석이라 꼭 미리'],['tr2','16일 토마무 → 신치토세공항 교통 예약','리조트 버스 704(추천) · 706 또는 JR'],['vjw','Visit Japan Web 등록 (2명 각자)','숙소 정보가 다 정해져서 지금 할 수 있어요'],['ins','여행자 보험',''],['biei','비에이 투어 갈지 결정 (간다면 12일)','빨리 매진돼요. 안 가면 체크해서 지우기'],['rest','12일 저녁 히츠지자 예약 (18:30)','구글맵에서 예약 가능 · 다른 곳으로 바꾸면 마사진(구루나비)·효우세츠노몬도 예약 가능'],['cruise','13일 오타루 운하 크루즈 (16시쯤 편)','데이 1,800엔 · 나이트 2,000엔'],['tmfood','14일 저녁 hal 뷔페 예약 (18:30, 90분)','30일 전부터 웹 예약 · 대인 ¥5,500 · 전날 취소 50%'],['act2','15일 점심 GARAKU 토마무점','예약 불가 · 11시 오픈 직후 가기']]],
+['출발 1~2주 전 · 12/1까지',[['act','토마무 스노 액티비티 · 스키 레슨 (15일 오후)','설상 활동은 12월 중순쯤 시작'],['sim','eSIM 또는 포켓 와이파이','두 사람 다'],['fx','엔화 환전','1인 2~3만엔 정도 · 신겐·토시·루쿠&우오헤이 등은 현금만'],['gear','방한 준비물','방수 방한화 · 아이젠 · 장갑 · 목도리 · 선글라스'],['swim','수영복','미나미나 비치(14일)'],['plug','돼지코 (11자 콘센트)','100V'],['card','해외 결제 카드 · 아이폰 Suica 설정','안 되면 현지에서 Kitaca']]],
+['출발 3~5일 전',[['wx','날씨 예보 확인','tenki.jp 10일 예보'],['room','포르자에 13일 방 이동 여부 문의','미리 알면 13일 아침이 편해요'],['webck','대한항공 웹 체크인','열리면 바로 둘이 붙은 좌석']]],
+['전날 · 당일',[['qr','Visit Japan Web QR 캡처 (2명)','인터넷 없어도 보이게'],['docs','e티켓 · 호텔 확인서 오프라인 저장',''],['pp','여권 2개',''],['go','10:30까지 인천공항 제2터미널','']]]
+];
+
+const SHOPCAT=['간식·과자','차·식재료','뷰티·생활','상비약','기념품'];
+const SHOP=[
+['s1','간식·과자','로이스 생초콜릿','오레(밀크)가 기본. 오래 들고 다니면 녹아서 마지막 날 공항에서',1000,'공항 · 백화점',1],
+['s2','간식·과자','시로이 코이비토','화이트초콜릿 랑그드샤. 홋카이도 대표 과자',1200,'공항 · 기념품점',1],
+['s3','간식·과자','롯카테이 마루세이 버터샌드','건포도 버터크림 샌드. 5개입',1000,'공항 · 백화점',1],
+['s4','간식·과자','자가포클','감자 스틱 과자. 10봉',1000,'공항 · 기념품점',0],
+['s5','간식·과자','키타카로 바움쿠헨 요세이노모리','12일 키타카로 본관에서 같이',1500,'키타카로',0],
+['s6','간식·과자','르타오 더블 프로마주','냉장이라 보냉백 필요. 오타루 본점이나 공항에서',2000,'오타루 · 공항',0],
+['s7','간식·과자','글리코 포키 겨울 한정','홋카이도 겨울 한정 3종. 릴스 추천',300,'편의점 · 마트',1],
+['s8','간식·과자','키노토야 구운 치즈타르트','당일에 먹는 게 제일 맛있어요. 개당',250,'공항 · 시내',0],
+['s9','간식·과자','센슈안 노스맨','팥 파이 만주. 개당',200,'센슈안',0],
+['s10','차·식재료','스프카레 레토르트','스아게+·라마이 같은 가게 브랜드 제품',700,'마트 · 공항',1],
+['s11','차·식재료','벨 징기스칸 소스','집에서 양고기 구울 때',400,'마트',0],
+['s12','차·식재료','삿포로 클래식 맥주','홋카이도 한정. 캔 1개',250,'편의점 · 마트',1],
+['s13','차·식재료','하스카프 잼','홋카이도 베리 잼',700,'마트 · 공항',0],
+['s14','차·식재료','에비소바 이치겐 봉지라멘','첫날 먹어보고 맛있으면',800,'공항',0],
+['s15','차·식재료','세이코마트 유제품','홋카이도 우유 아이스크림·푸딩. 현지에서 먹기',200,'세이코마트',0],
+['s16','차·식재료','니카 요이치 싱글몰트','보이면 사기. 가격 변동이 커요',0,'주류점 · 공항',0],
+['s17','뷰티·생활','붙이는 핫팩 (카이로)','첫날 편의점에서. 발바닥용도 있어요. 10개',500,'편의점 · 드럭스토어',1],
+['s18','뷰티·생활','신발 아이젠','녹았다 얼은 시내 인도용',1500,'돈키호테 · 편의점',0],
+['s19','뷰티·생활','휴족시간','많이 걷는 날 밤에',600,'드럭스토어',0],
+['s20','뷰티·생활','멘소래담 립크림','건조한 실내 대비',400,'드럭스토어',0],
+['s21','뷰티·생활','키스미 히로인 마스카라','번짐 적은 마스카라',1500,'드럭스토어',0],
+['s22','상비약','이브 A','두통·생리통',800,'드럭스토어',1],
+['s23','상비약','카베진','위장약',1500,'드럭스토어',0],
+['s24','상비약','로이히츠보코','동전 파스',800,'드럭스토어',0],
+['s25','상비약','류카쿠산 목캔디','건조한 실내에서 목 보호',300,'드럭스토어',0],
+['s26','기념품','오르골','작은 건 부담 없는 가격부터',1500,'오타루 오르골당',1],
+['s27','기념품','오타루 유리공예','컵·소품. 깨지지 않게 기내로',1000,'오타루',0],
+['s28','기념품','무효 초콜릿','토마무 KUMO Cafe 한정. 가격 확인됨',1000,'토마무',1],
+['s29','차·식재료','삿포로 클래식 한정판','홋카이도대 호쿠다이 1호 맥아 + 홋카이도산 홉 3종, 5.5%. 수량 한정이라 남아 있으면',-1,'세이코마트 · 편의점',0],
+['s30','간식·과자','홋카이도 한정 하이츄','유바리 멜론·요구르트맛, 우마이츄도',-1,'돈키호테 · 기념품숍 · 공항',0],
+['s31','간식·과자','구루메 푸드 카라멜','멜론·버터·우유맛. 멜론이 강추',-1,'돈키호테 · 기념품숍 · 공항',1],
+['s32','간식·과자','푼쵸 홋카이도 아소트','멜론·백포도',-1,'돈키호테 · 기념품숍 · 공항',0],
+['s33','간식·과자','일본 한정 하겐다즈','카라멜 푸딩 타르트, 트로피칼 리치 코코넛, 솔티 카라멜 피스타치오. 매장마다 재고가 달라요. 현지에서 먹기',-1,'편의점',0],
+['s34','간식·과자','편의점 디저트','패밀리마트 푸딩, 로손 롤케이크, 세븐일레븐 더블 슈. 겨울엔 편의점 오뎅도',-1,'편의점',0],
+['s35','간식·과자','공차 홋카이도 한정 밀크푸딩 밀크티','자주 품절돼요. 현지에서 마시기',-1,'공차',0]
+].map(a=>({id:a[0],cat:a[1],n:a[2],d:a[3],y:a[4],w:a[5],rec:a[6]}));
+
+/* ---------- utils ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const gmap=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const DAYNAME=Object.fromEntries(DAYS.map(d=>[d.id,d.id+'('+d.wd+')']));
+const ICO={pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg>',info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/></svg>'};
+let rate=+ls.get('spr-rate',845)||845;
+const won=y=>Math.round(y*rate/100);
+const fmt=n=>n.toLocaleString('ko-KR');
+let toastT;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1600)};
+
+/* ---------- snow ---------- */
+(()=>{let s=7,h='';const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<34;i++){const z=2+r()*3;h+=`<i style="left:${(r()*100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;opacity:${(.25+r()*.5).toFixed(2)};animation-duration:${(6+r()*8).toFixed(1)}s;animation-delay:-${(r()*12).toFixed(1)}s"></i>`}$('#snow').innerHTML=h})();
+
+/* ---------- d-day ---------- */
+(()=>{const now=new Date();const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());const dep=new Date(2026,11,11),end=new Date(2026,11,16);const n=Math.round((dep-t0)/864e5);const el=$('#dday');if(n>0)el.textContent='D-'+n;else if(t0<=end)el.textContent='여행 '+(1-n)+'일째';else{el.textContent='다녀왔어요';el.className='pill'}})();
+
+/* ---------- day maps (Google Maps embed) ---------- */
+const C={AIRI:[42.7865155,141.6765139],AIRD:[42.7875208,141.6803948],SAPST:[43.0686606,141.3507552],FORZA:[43.065455,141.3526763],TORITON:[43.0727363,141.3614178],AKA:[43.0639188,141.3479716],CLOCK:[43.06254,141.35367],SHABAZO:[43.0621886,141.3511724],KITA:[43.0619423,141.3488691],TANUKI:[43.0575,141.3530],TV:[43.0611047,141.3564246],HAL:[43.0641,142.6268],HITSUJI:[43.0526468,141.3521976],SATO:[43.0591967,141.3553756],XMAS:[43.0605832,141.3526426],ICHIRYU:[43.0669161,141.354179],JOGAI:[43.0704879,141.3203161],
+MINAMI:[43.1867017,141.0077824],ORGEL:[43.1905754,141.0078377],LETAO:[43.191311,141.007433],KITAICHI:[43.1922675,141.007334],SAWAWA:[43.193651,141.0064044],KAMAEI:[43.195798,141.004869],DONBEI:[43.19716,141.0041716],BEER:[43.199107,141.002518],CRUISE:[43.1999813,141.0018151],OTARUST:[43.1976982,140.9936905],
+TOMST:[43.0561762,142.6110738],TOWER:[43.0633092,142.6313058],UNKAI:[43.0770745,142.5988916],MINAMINA:[43.0631316,142.6207566],HOTARU:[43.0652142,142.6324333],CHAPEL:[43.0637469,142.6262841],KIRIN:[43.0626895,142.6205538]};
+const S=(n,k,t,m)=>[n,C[k][0],C[k][1],t,m||''];
+const MAPS={
+'11':[{t:'신치토세공항',p:[S('신치토세공항 국제선','AIRI','15:45')]},{leg:'JR 쾌속 에어포트 · 약 37분 · ¥1,230'},{t:'삿포로 · 첫날 저녁',w:'w',p:[S('삿포로역','SAPST','17:30'),S('호텔 포르자','FORZA','17:40'),S('토리톤 기타8조점','TORITON','18:00'),S('오도리 일루미네이션 · 크리스마스 마켓','XMAS','20:15','택시 또는 지하철'),S('숙소','FORZA','21:30')]}],
+'12':[{t:'삿포로 시내 (전부 도보권)',w:'w',p:[S('아카렌가','AKA','10:00'),S('시계탑','CLOCK','10:45'),S('샤바조 (스프카레)','SHABAZO','11:30'),S('키타카로 본관 카페','KITA','13:00'),S('다누키코지 · 돈키호테','TANUKI','14:15'),S('TV타워 전망대','TV','16:00'),S('숙소 휴식','FORZA','17:00'),S('히츠지자 (징기스칸)','HITSUJI','18:30','남북선 2정거장'),S('파르페 사토','SATO','20:30'),S('숙소','FORZA','22:00')]}],
+'13':[{t:'아침 · 삿포로',w:'w',p:[S('호텔 포르자','FORZA','07:40'),S('삿포로역','SAPST','08:20')]},{leg:'JR 쾌속·보통 · 삿포로 → 미나미오타루 약 40분 · ¥750 안팎'},{t:'오타루 (남 → 북 한 방향)',w:'w',p:[S('미나미오타루역','MINAMI','09:05'),S('오르골당 본관','ORGEL','09:20'),S('르타오 본점','LETAO','09:50'),S('키타이치 홀','KITAICHI','10:40'),S('사와와','SAWAWA','11:40'),S('카마에이','KAMAEI','11:50'),S('돈베에 운하점','DONBEI','12:30'),S('오타루 맥주 창고','BEER','15:00'),S('운하 크루즈','CRUISE','16:00'),S('오타루역','OTARUST','17:00')]},{leg:'JR 쾌속 에어포트 · 오타루 → 삿포로 약 32~35분 · ¥800'},{t:'저녁 · 삿포로역',w:'w',p:[S('삿포로역','SAPST','17:40'),S('일립암 (미소라멘)','ICHIRYU','18:00'),S('숙소','FORZA','19:30')]}],
+'14':[{t:'아침 · 장외시장',w:'r',p:[S('호텔 포르자 (짐 맡기기)','FORZA','08:30'),S('장외시장 테이쇼쿠 메시야','JOGAI','09:00','지하철 도자이선'),S('숙소 (짐 찾기)','FORZA','10:45','지하철'),S('삿포로역','SAPST','11:30')]},{leg:'JR 특급 오조라 5호 · 11:46 → 토마무 13:22 · ¥5,880'},{t:'호시노 리조트 토마무',w:'w',p:[S('토마무역','TOMST','13:22'),S('더 타워 (짐 맡기기)','TOWER','13:40','셔틀 5분'),S('무효 테라스','UNKAI','14:00','곤돌라'),S('더 타워 체크인','TOWER','15:30'),S('미나미나 비치','MINAMINA','16:00','셔틀'),S('hal 저녁 뷔페','HAL','18:30','셔틀 또는 연결 통로'),S('물의 교회','CHAPEL','20:30'),S('더 타워','TOWER','21:30')]}],
+'15':[{t:'호시노 리조트 토마무',w:'w',p:[S('더 타워 조식','TOWER','07:30'),S('무효 테라스','UNKAI','09:00','셔틀 + 곤돌라'),S('GARAKU 토마무점 (스프카레)','HOTARU','11:30'),S('키린노유','KIRIN','17:00','셔틀'),S('호타루 스트리트 저녁','HOTARU','19:00','셔틀'),S('더 타워','TOWER','21:00')]}],
+'16':[{t:'호시노 리조트 토마무',p:[S('더 타워 · 버스 704','TOWER','10:40')]},{leg:'리조트 버스 704 · 10:40 → 12:50 · 약 2시간 10분'},{t:'신치토세공항',w:'w',p:[S('국내선 · 키노토야 · 쇼핑','AIRD','13:00'),S('국제선 · 세관 → 체크인','AIRI','15:00')]}]
+};
+const ll=p=>p[1]+','+p[2];
+function uniq(ps){return ps.filter((p,i,a)=>i===0||ll(p)!==ll(a[i-1]))}
+function routeEmbed(b){const ps=uniq(b.p);if(ps.length<2)return 'https://www.google.com/maps?output=embed&hl=ko&z=15&q='+ll(ps[0]);const fl=b.w==='r'?'r':'w';return 'https://www.google.com/maps?output=embed&hl=ko&saddr='+ll(ps[0])+'&daddr='+ps.slice(1).map(ll).join('+to:')+'&dirflg='+fl}
+function placeEmbed(lat,lng){return 'https://www.google.com/maps?output=embed&hl=ko&z=17&q='+lat+','+lng}
+function mapHTML(id){const M=MAPS[id];if(!M)return '';let n=0;
+ return M.map((b,bi)=>{if(b.leg)return `<div class="leg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="3" width="12" height="13" rx="3"/><path d="M6 10h12M9 20l-2 2M15 20l2 2M9 16v4M15 16v4"/></svg><span>${esc(b.leg)}</span></div>`;
+  const nums=b.p.map(()=>++n);const ps=uniq(b.p);const rid=`gm${id}_${bi}`;
+  const list=b.p.map((p,i)=>`<button class="mstop" data-f="${rid}" data-lat="${p[1]}" data-lng="${p[2]}"><b>${nums[i]}</b> ${esc(p[3])} ${esc(p[0])}${p[4]?` <em>(${esc(p[4])})</em>`:''}</button>`).join('');
+  let app='';if(ps.length>1){const ch=[];for(let i=0;i<ps.length-1;i+=4)ch.push(ps.slice(i,i+5));app=ch.map((c,ci)=>{const w=c.slice(1,-1);const u='https://www.google.com/maps/dir/?api=1&origin='+ll(c[0])+'&destination='+ll(c[c.length-1])+(w.length?'&waypoints='+encodeURIComponent(w.map(ll).join('|')):'')+'&travelmode='+(b.w==='r'?'transit':'walking');return `<a class="btn g" href="${u}" target="_blank" rel="noopener">${ICO.pin}구글맵 앱으로 길찾기${ch.length>1?' '+(ci+1)+'/'+ch.length:''}</a>`}).join('')}
+  return `<p class="mt">${esc(b.t)}</p><div class="gm"><iframe id="${rid}" src="${routeEmbed(b)}" data-route="${routeEmbed(b)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="${esc(b.t)} 지도"></iframe></div><div class="mlist">${ps.length>1?`<button class="mstop all" data-f="${rid}" data-all="1">전체 경로</button>`:''}${list}</div><div class="acts">${app}</div>`}).join('');}
+function drawMaps(){}
+document.addEventListener('click',e=>{const b=e.target.closest('.mstop');if(!b)return;const f=document.getElementById(b.dataset.f);if(!f)return;f.src=b.dataset.all?f.dataset.route:placeEmbed(b.dataset.lat,b.dataset.lng);b.parentNode.querySelectorAll('.mstop').forEach(x=>x.classList.toggle('on',x===b))});
+/* ---------- schedule ---------- */
+function curDay(){const now=new Date();if(now.getFullYear()===2026&&now.getMonth()===11){const id=String(now.getDate());if(DAYS.some(d=>d.id===id))return id}return ls.get('spr-day','11')}
+let day=curDay();
+function renderStops(){$('#stops').innerHTML=DAYS.map(d=>`<button class="stop" role="tab" aria-selected="${d.id===day}" data-day="${d.id}" style="--c:${BASE[d.base].c}"><span class="dot">${d.id}</span><span class="wd"><b>${d.wd}</b>${esc(d.where)}</span></button>`).join('')}
+function renderDay(){
+ const d=DAYS.find(x=>x.id===day);
+ const evs=d.ev.map(e=>{const p=e.pid&&PM[e.pid];const q=e.q||(p&&p.ja);const tg=p?grTag(p)+rvTag(p):'';const g=p&&GR[p.id];
+ return `<div class="ev${e.alt?' alt':''}"><div class="t">${esc(e.t)}</div><div class="b"><h4>${esc(e.h)}</h4>${tg?`<div class="tags" style="margin-top:4px">${tg}</div>`:''}${e.sub?`<p class="sub">${esc(e.sub)}</p>`:''}${e.why?`<div class="why"><b>${e.alt?'이렇게 바꿀 수 있어요':'왜 여기?'}</b>${esc(e.why)}</div>`:''}${e.mv?`<div class="mv"><b>이동</b>${esc(e.mv)}</div>`:''}${e.cost?`<div class="mv"><b>비용</b>${esc(e.cost)}</div>`:''}${e.tip?`<div class="tip"><b>팁</b>${esc(e.tip)}</div>`:''}${g?`<p class="gtip"><b>구글 리뷰</b>${esc(g[2])}</p>`:''}${(q||p)?`<div class="acts">${q?`<a class="btn" href="${gmap(q)}" target="_blank" rel="noopener">${ICO.pin}지도</a>`:''}${p?`<button class="btn g" data-pid="${p.id}">${ICO.info}정보</button>`:''}</div>`:''}</div></div>`}).join('');
+ const notes=d.notes.map(n=>`<div class="note ${n[0]}"><b>${esc(n[1])}</b>${esc(n[2])}</div>`).join('');
+ const al=(ALTS[d.id]||[]).map(g=>`<div class="slot"><h5>${esc(g[0])}</h5>${g[1].map(a=>{if(a[0][0]==='!')return `<div class="ai"><span class="nm" style="text-decoration:none;cursor:default">${esc(a[0].slice(1))}</span><span></span><p>${esc(a[1])}</p></div>`;const p=PM[a[0]];if(!p)return '';return `<div class="ai"><span><button class="nm" data-pid="${p.id}">${esc(p.name)}</button> ${grTag(p)} ${rvTag(p)}</span><a class="btn" href="${gmap(p.ja)}" target="_blank" rel="noopener">${ICO.pin}지도</a><p>${esc(a[1])}</p></div>`}).join('')}</div>`).join('');
+ $('#day').innerHTML=`<div class="card"><div class="dayhead"><div><h2>12월 ${d.id}일 ${d.wd}요일</h2><span class="pill ${BASE[d.base].bg}">${esc(d.hotel||'귀국하는 날')}</span></div><div class="w"><div class="temp">${d.hi}° / ${d.lo}°</div><div class="small">${d.base==='tom'?'시무캇푸 평년 · 최저는 대략':'삿포로 평년'}</div></div></div>${notes}<div class="mapbox"><h3 style="margin:16px 0 0;font-size:17px">오늘 동선 지도</h3><p class="small" style="margin:2px 0 0">처음엔 하루 경로가 보여요. 번호를 누르면 그 장소로 지도가 옮겨가요. 인터넷이 연결돼 있어야 지도가 떠요.</p>${mapHTML(d.id)}</div>${evs}${al?`<div class="alts"><h3>이 날 대안 <span class="pill lilac">${(ALTS[d.id]||[]).reduce((n,g)=>n+g[1].length,0)}곳</span></h3><p class="small" style="margin:0">휴무일과 겹치지 않는 곳만 골랐어요. 이름을 누르면 영업시간과 구글 리뷰 요약이 나와요.</p>${al}</div>`:''}</div>`;
+ drawMaps();
+}
+$('#stops').addEventListener('click',e=>{const b=e.target.closest('.stop');if(!b)return;day=b.dataset.day;ls.set('spr-day',day);renderStops();renderDay();b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});
+$('#stops').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=DAYS.findIndex(d=>d.id===day);const j=Math.max(0,Math.min(DAYS.length-1,i+(e.key==='ArrowRight'?1:-1)));day=DAYS[j].id;ls.set('spr-day',day);renderStops();renderDay();const b=$(`.stop[data-day="${day}"]`);b.focus();b.scrollIntoView({inline:'center',block:'nearest'})});
+
+/* ---------- places ---------- */
+const PCATS=['전체','음식','카페·디저트','바·술','관광','쇼핑','체험','포토존'];
+let pcat='전체';let prv='all';
+const RVF=[['all','전체'],['need','예약 필수·추천'],['can','예약 가능'],['line','줄 서는 곳']];
+const rvOk=p=>{const c=(RV[p.id]||[''])[0];return prv==='all'||(prv==='need'&&(c==='must'||c==='rec'))||(prv==='can'&&c==='can')||(prv==='line'&&c==='line')};
+function stTag(p){const t=p.st[0],id=p.st.slice(1);if(t==='d')return `<span class="pill ice">일정 ${DAYNAME[id]}</span>`;if(t==='a')return `<span class="pill lilac">대안 ${DAYNAME[id]}</span>`;return '<span class="pill">미포함</span>'}
+function plRow(p,extra){return `<div class="pl"><div><h4>${esc(p.name)} <span class="cat">${esc(p.cat)}</span></h4><p class="d">${esc(p.pt)}${p.hrs&&p.hrs!=='—'?' · '+esc(p.hrs):''}</p>${extra?`<div class="box">${esc(extra)}</div>`:''}<div class="tags">${grTag(p)}${stTag(p)}${rvTag(p)}${p.warn?`<span class="pill red">${esc(p.warn)}</span>`:''}</div></div><div class="side"><a class="btn" href="${gmap(p.ja)}" target="_blank" rel="noopener">${ICO.pin}지도</a><button class="btn g" data-pid="${p.id}">${ICO.info}정보</button></div></div>`}
+function renderPlaces(){
+ const list=P.filter(p=>(pcat==='전체'||p.cat===pcat)&&rvOk(p));
+ $('#rvChips').innerHTML=RVF.map(f=>`<button class="chip" aria-pressed="${f[0]===prv}" data-rv="${f[0]}">${f[1]}${f[0]==='all'?'':`<span>${P.filter(p=>{const c=(RV[p.id]||[''])[0];return f[0]==='need'?(c==='must'||c==='rec'):c===f[0]}).length}</span>`}</button>`).join('');
+ $('#plN').textContent=P.length;
+ $('#plChips').innerHTML=PCATS.map(c=>`<button class="chip" aria-pressed="${c===pcat}" data-pc="${c}">${c}${c==='전체'?'':`<span>${P.filter(p=>p.cat===c).length}</span>`}</button>`).join('');
+ const rsv=list.filter(p=>{const c=(RV[p.id]||[''])[0];return c==='must'||c==='rec'});
+ let h=`<details class="grp"><summary><span><span class="h">예약 완료</span></span><span class="n">${RES.length}</span></summary>${RES.map(r=>`<div class="pl"><div><h4>${esc(r[0])}</h4><p class="d">${esc(r[1])}</p><div class="tags"><span class="pill mint">확정</span></div></div></div>`).join('')}</details>`;
+ if(rsv.length)h+=`<details class="grp" open><summary><span><span class="h">예약 필수·추천</span><span class="s">미리 잡아둬야 하는 곳 · 숙소·교통은 정보 탭 준비 체크에</span></span><span class="n">${rsv.length}</span></summary>${rsv.sort((a,b)=>(RV[a.id][0]==='must'?0:1)-(RV[b.id][0]==='must'?0:1)).map(p=>plRow(p,RV[p.id][1])).join('')}</details>`;
+ AREAS.forEach(a=>{const g=list.filter(p=>p.area===a[0]);if(!g.length)return;h+=`<details class="grp"${a[0]!=='bie'?' open':''}><summary><span><span class="h">${a[1]}</span><span class="s">${a[2]}</span></span><span class="n">${g.length}</span></summary>${g.map(p=>plRow(p,p.tip)).join('')}</details>`});
+ $('#plList').innerHTML=h||'<div class="card small">이 종류의 장소가 없어요.</div>';
+}
+$('#plChips').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(!b)return;pcat=b.dataset.pc;renderPlaces()});
+$('#rvChips').addEventListener('click',e=>{const b=e.target.closest('[data-rv]');if(!b)return;prv=b.dataset.rv;renderPlaces()});
+
+/* ---------- sheet ---------- */
+function openPlace(id){const p=PM[id];if(!p)return;
+ const when=p.st[0]==='d'?`일정에는 ${DAYNAME[p.st.slice(1)]}에 들어 있어요`:p.st[0]==='a'?`${DAYNAME[p.st.slice(1)]}의 대안이에요`:'지금 일정에는 없어요';
+ const g=GR[p.id];
+ $('#shBody').innerHTML=`<p class="eyebrow">${esc(p.cat)}</p><h2 id="shT">${esc(p.name)}</h2><p style="margin:4px 0 0;color:var(--mute)">${esc(p.pt)}</p>
+ ${p.warn?`<div class="note red"><b>휴무 주의</b>${esc(p.warn)}</div>`:''}
+ <dl class="kv">${g?`<dt>구글맵 평점 · 리뷰 요약 (12월 1일 기준)</dt><dd><span class="pill gold">★ ${g[0]} <small>(리뷰 ${g[1]})</small></span><br>${esc(g[2])}</dd>`:''}${RV[p.id]&&RV[p.id][0]!=='free'?`<dt>예약</dt><dd><span class="pill ${RVL[RV[p.id][0]][1]}">${RVL[RV[p.id][0]][0]}</span>${RV[p.id][1]?` ${esc(RV[p.id][1])}`:''}</dd>`:''}<dt>영업시간·휴무</dt><dd>${esc(p.hrs)}</dd>${p.tip?`<dt>알아둘 점</dt><dd>${esc(p.tip)}</dd>`:''}<dt>언제 가나</dt><dd>${when}</dd><dt>구글맵 검색용 이름</dt><dd><div class="ja"><b>${esc(p.ja)}</b><button class="btn g" id="cpy">복사</button></div></dd></dl>
+ <div class="stack"><a class="btn" href="${gmap(p.ja)}" target="_blank" rel="noopener">${ICO.pin}구글맵에서 보기</a>${p.reels.map(r=>`<a class="btn g" href="${esc(r[1])}" target="_blank" rel="noopener">@${esc(r[0])} 릴스 보기</a>`).join('')}</div>`;
+ $('#cpy').addEventListener('click',()=>{try{navigator.clipboard.writeText(p.ja).then(()=>toast('복사했어요'),()=>toast('길게 눌러 복사하세요'))}catch(e){toast('길게 눌러 복사하세요')}});
+ $('#scrim').classList.add('on');$('#sheet').classList.add('on');$('#shX').focus();}
+function closeSheet(){$('#scrim').classList.remove('on');$('#sheet').classList.remove('on')}
+$('#scrim').addEventListener('click',closeSheet);$('#shX').addEventListener('click',closeSheet);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pid]');if(b)openPlace(b.dataset.pid)});
+
+/* ---------- shop ---------- */
+let scat='전체';let done=ls.get('spr-shop',{});
+function renderShop(){
+ $('#shopRate').textContent='100엔 = '+fmt(rate)+'원';
+ $('#shopN').textContent=SHOP.length;
+ $('#shopChips').innerHTML=['전체',...SHOPCAT].map(c=>`<button class="chip" aria-pressed="${c===scat}" data-sc="${c}">${c}</button>`).join('');
+ const n=SHOP.filter(s=>done[s.id]).length;$('#shopCnt').textContent=n+' / '+SHOP.length;$('#shopBar').style.width=(n/SHOP.length*100)+'%';
+ $('#shopList').innerHTML=SHOPCAT.filter(c=>scat==='전체'||c===scat).map(c=>`<div class="card"><h2>${c}</h2>${SHOP.filter(s=>s.cat===c).map(s=>`<label class="it${done[s.id]?' done':''}"><input type="checkbox" class="ck" data-sid="${s.id}"${done[s.id]?' checked':''} aria-label="${esc(s.n)}"><div><h4>${esc(s.n)}${s.rec?'<span class="pill ice">추천</span>':''}</h4><p>${esc(s.d)}</p><p><span class="price">${s.y>0?'약 '+fmt(won(s.y))+'원':s.y===0?'가격 변동':'현지 가격 확인'}</span>${s.y>0?`<span class="yen">¥${fmt(s.y)} 안팎</span>`:''}</p><p>${esc(s.w)} · <a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(s.n+' 홋카이도')}" target="_blank" rel="noopener">사진 보기</a></p></div></label>`).join('')}</div>`).join('');
+}
+$('#shopChips').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(!b)return;scat=b.dataset.sc;renderShop()});
+$('#shopList').addEventListener('change',e=>{const c=e.target.closest('[data-sid]');if(!c)return;if(c.checked)done[c.dataset.sid]=1;else delete done[c.dataset.sid];ls.set('spr-shop',done);c.closest('.it').classList.toggle('done',c.checked);const n=SHOP.filter(s=>done[s.id]).length;$('#shopCnt').textContent=n+' / '+SHOP.length;$('#shopBar').style.width=(n/SHOP.length*100)+'%'});
+
+/* ---------- info ---------- */
+const ICH=[['i-book','준비 체크'],['i-vjw','입국 QR'],['i-stay','숙소'],['i-tax','면세'],['i-pay','팁·결제'],['i-cost','예상 비용'],['i-wx','날씨'],['i-map','지도'],['i-air','공항'],['i-tm','토마무 가는 법'],['i-move','교통'],['i-fx','환율'],['i-know','알아둘 것'],['i-sos','긴급']];
+$('#infoChips').innerHTML=ICH.map(c=>`<button class="chip" data-go="${c[0]}">${c[1]}</button>`).join('');
+$('#infoChips').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)document.getElementById(b.dataset.go).scrollIntoView({behavior:'smooth',block:'start'})});
+$('#wxGrid').innerHTML=DAYS.map(d=>`<div class="${d.base==='tom'?'tm':''}"><div class="d">${d.d} ${d.base==='tom'?'토마무':d.base==='ota'?'오타루':'삿포로'}</div><div class="hi">${d.hi}°</div><div class="lo">${d.lo}°${d.base==='tom'?' 안팎':''}</div></div>`).join('');
+let bk=ls.get('spr-book',{});
+function renderBook(){const all=BOOK.flatMap(g=>g[1]);const n=all.filter(b=>b[3]||bk[b[0]]).length;$('#bookCnt').textContent=n+' / '+all.length;$('#bookBar').style.width=(n/all.length*100)+'%';$('#bookList').innerHTML=BOOK.map(g=>`<h3 style="margin:18px 0 2px;font-size:16px;color:var(--ice)">${esc(g[0])}</h3>`+g[1].map(b=>`<label class="chk"><input type="checkbox" class="ck" data-bk="${b[0]}"${b[3]||bk[b[0]]?' checked':''}${b[3]?' disabled':''}><span>${esc(b[1])}${b[2]?`<small>${esc(b[2])}</small>`:''}</span></label>`).join('')).join('')}
+$('#bookList').addEventListener('change',e=>{const c=e.target.closest('[data-bk]');if(!c)return;if(c.checked)bk[c.dataset.bk]=1;else delete bk[c.dataset.bk];ls.set('spr-book',bk);renderBook()});
+const num=v=>parseFloat(String(v).replace(/[^\d.]/g,''))||0;
+function fxRows(){$('#fxRows').innerHTML=[500,1000,3000,5000,10000].map(y=>`<div class="row"><span>¥${fmt(y)}</span><span class="r">${fmt(won(y))}원</span></div>`).join('')}
+$('#rate').value=rate;
+const fromJ=()=>{$('#krw').value=fmt(won(num($('#jpy').value)))};
+$('#jpy').addEventListener('input',fromJ);
+$('#krw').addEventListener('input',()=>{$('#jpy').value=fmt(Math.round(num($('#krw').value)/rate*100))});
+$('#rate').addEventListener('input',()=>{const r=num($('#rate').value);if(r>100&&r<3000){rate=r;ls.set('spr-rate',rate);fromJ();fxRows();renderShop()}});
+fromJ();fxRows();
+
+/* ---------- maps (svg at real size) ---------- */
+const rs=$('#routeSvg'),cs=$('#citySvg');
+function drawRoute(){const W=rs.clientWidth,H=rs.clientHeight;if(!W)return;const narrow=W<460;
+ const st=[['오타루','13일','var(--peach)'],['삿포로','11–14일','var(--ice)'],['신치토세공항','11·16일','var(--gray)'],['토마무','14–16일','var(--lilac)']];
+ const seg=narrow?[['35분'],['37분'],['특급 1시간대']]:[['약 32~40분 · ¥800'],['약 37분 · ¥1,230'],['특급 약 1시간대']];
+ const m=narrow?46:64,y=H*0.48,step=(W-2*m)/(st.length-1);
+ let s=`<rect x="0" y="0" width="${W}" height="${H}" fill="none"/>`;
+ s+=`<line x1="${m}" y1="${y}" x2="${W-m}" y2="${y}" stroke="#3a4858" stroke-width="10" stroke-linecap="round"/>`;
+ seg.forEach((g,i)=>{const x1=m+step*i,x2=x1+step;s+=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${st[i+1][2]}" stroke-opacity=".55" stroke-width="10"/>`;s+=`<text x="${(x1+x2)/2}" y="${y-26}" text-anchor="middle" font-size="${narrow?11:13}" fill="var(--mute)" style="paint-order:stroke;stroke:var(--sf2);stroke-width:4px">${g[0]}</text>`});
+ st.forEach((p,i)=>{const x=m+step*i;s+=`<circle cx="${x}" cy="${y}" r="13" fill="var(--sf2)" stroke="${p[2]}" stroke-width="5"/>`;s+=`<text x="${x}" y="${y+40}" text-anchor="middle" font-size="${narrow?13:15}" font-weight="700" fill="var(--ink)">${narrow&&p[0].length>4?'신치토세':p[0]}</text><text x="${x}" y="${y+60}" text-anchor="middle" font-size="12" fill="${p[2]}">${p[1]}</text>`});
+ s+=`<text x="16" y="${H-14}" font-size="12" fill="var(--mute)">토마무행 특급은 신치토세공항 옆 미나미치토세역을 지나요</text>`;
+ rs.innerHTML=s}
+function drawCity(){const W=cs.clientWidth,H=cs.clientHeight;if(!W)return;
+ const x=Math.min(110,W*0.26),top=40,bot=H-40;
+ const st=[['삿포로역',0,'JR · 센슈안(도큐 B1) · 카라이라멘14 · 아부리야 · 오쿠시바 역앞점'],['오도리',.36,'TV타워 · 크리스마스 마켓 · 일루미네이션'],['스스키노',.64,'스아게+ · 히츠지자 · 신겐 · 시메 파르페'],['나카지마코엔',1,'나카지마 공원 · 호헤이칸']];
+ const side=[['아카렌가 · 키타카로',.17]];
+ let s=`<text x="${x}" y="22" text-anchor="middle" font-size="12" fill="var(--mute)">북</text><line x1="${x}" y1="${top}" x2="${x}" y2="${bot}" stroke="#3a4858" stroke-width="8" stroke-linecap="round"/>`;
+ s+=`<line x1="${x}" y1="${top}" x2="${x}" y2="${top+(bot-top)*.64}" stroke="var(--ice)" stroke-opacity=".5" stroke-width="8"/>`;
+ st.forEach(p=>{const y=top+(bot-top)*p[1];s+=`<circle cx="${x}" cy="${y}" r="11" fill="var(--sf2)" stroke="var(--ice)" stroke-width="4"/><text x="${x+24}" y="${y-4}" font-size="15" font-weight="700" fill="var(--ink)">${p[0]}</text><text x="${x+24}" y="${y+15}" font-size="12" fill="var(--mute)">${W<560?p[2].split(' · ').slice(0,2).join(' · '):p[2]}</text>`});
+ side.forEach(p=>{const y=top+(bot-top)*p[1];s+=`<circle cx="${x}" cy="${y}" r="5" fill="var(--mute)"/><text x="${x+24}" y="${y+4}" font-size="12" fill="var(--mute)">${p[0]} (걸어서)</text>`});
+ s+=`<text x="16" y="${top+(bot-top)*.5}" font-size="12" fill="var(--mute)" transform="rotate(-90 16 ${top+(bot-top)*.5})" text-anchor="middle">지하철 남북선 · 지하도</text>`;
+ cs.innerHTML=s}
+const ro=new ResizeObserver(()=>{drawRoute();drawCity()});const mro=new ResizeObserver(()=>drawMaps());mro.observe($('#day'));ro.observe($('#routeFig'));ro.observe($('#cityFig'));
+
+/* ---------- router ---------- */
+const VIEWS=['schedule','shop','places','info'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'schedule';VIEWS.forEach(n=>$('#v-'+n).classList.toggle('on',n===v));document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});closeSheet();if(v==='info'){drawRoute();drawCity()}window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+
+renderStops();renderDay();renderPlaces();renderShop();renderBook();route();
+requestAnimationFrame(()=>{const b=$(`.stop[data-day="${day}"]`);if(b)b.scrollIntoView({inline:'center',block:'nearest'})});
+}
+</script>
+</body>
+</html>
