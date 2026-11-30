@@ -191,10 +191,10 @@ nav.tabs svg{width:24px;height:24px}
 
 <section class="view" id="v-shop">
 <header class="top"><p class="eyebrow">쇼핑 리스트</p><h1>사 올 것 <span id="shopN">28</span>개</h1>
-<p class="small" style="margin:-4px 0 0">원화는 <b id="shopRate">100엔 = 845원</b>으로 계산했어요(정보 탭에서 바꿀 수 있어요). 엔화는 대략적인 가격이고, 체크 표시는 이 기기에만 저장돼요.</p></header>
+<p class="small" style="margin:-4px 0 0">원화는 <b id="shopRate">100엔 = 845원</b>으로 계산했어요(To-do 탭 아래 환율 계산기에서 바꿀 수 있어요). 엔화는 대략적인 가격이고, 체크 표시는 이 기기에만 저장돼요.</p></header>
 <div class="chips" id="shopChips"></div>
 <div class="card"><div class="prog"><div class="bar"><i id="shopBar"></i></div><b id="shopCnt">0 / 28</b></div></div>
-<div class="card note red" style="margin-top:0;padding:16px 18px"><b>11월부터 면세 방식이 바뀌었어요</b>매장에서는 세금 포함 가격으로 결제하고, 출국 날 공항 세관에서 확인을 받아야 나중에 돌려받아요. 일본 안에서 먹거나 쓴 소모품은 환급이 안 돼요. 자세한 건 정보 탭의 면세 항목을 보세요.</div>
+<div class="card note red" style="margin-top:0;padding:16px 18px"><b>11월부터 면세 방식이 바뀌었어요</b>매장에서는 세금 포함 가격으로 결제하고, 출국 날 공항 세관에서 확인을 받아야 나중에 돌려받아요. 일본 안에서 먹거나 쓴 소모품은 환급이 안 돼요. 자세한 건 To-do 탭의 면세 항목을 보세요.</div>
 <div id="shopList"></div>
 </section>
 
@@ -210,10 +210,10 @@ nav.tabs svg{width:24px;height:24px}
 </section>
 
 <section class="view" id="v-info">
-<header class="top"><p class="eyebrow">여행 정보</p><h1>출발 전에 확인할 것</h1></header>
+<header class="top"><p class="eyebrow">To-do</p><h1>출발 전에 할 일</h1><p class="small" style="margin:-4px 0 0">마감이 빠른 순서예요. 체크 표시는 이 기기에만 저장돼요. 아래에는 숙소·교통·면세 같은 참고 정보가 이어져요.</p></header>
 <div class="chips" id="infoChips"></div>
 
-<div class="card" id="i-book"><h2>준비 필수 체크리스트</h2><p class="small" style="margin:2px 0 10px">마감이 빠른 순서예요. 체크 표시는 이 기기에만 저장돼요.</p><div class="prog"><div class="bar"><i id="bookBar"></i></div><b id="bookCnt">0 / 0</b></div><div id="bookList"></div></div>
+<div class="card" id="i-book"><h2>체크리스트</h2><p class="small" style="margin:2px 0 10px">2026년 12월 1일 기준으로 정리했어요.</p><div class="prog"><div class="bar"><i id="bookBar"></i></div><b id="bookCnt">0 / 0</b></div><div id="bookList"></div></div>
 
 <div class="card" id="i-vjw"><h2>Visit Japan Web</h2>
 <p style="margin:4px 0 0">입국심사와 세관 신고를 미리 해두는 일본 정부 무료 서비스예요. 등록을 마치면 QR 코드 하나가 나오는데, 입국심사와 세관에서 같이 써요.</p>
@@ -349,7 +349,7 @@ nav.tabs svg{width:24px;height:24px}
 <a href="#schedule" data-v="schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>일정</a>
 <a href="#shop" data-v="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>쇼핑</a>
 <a href="#places" data-v="places"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>장소</a>
-<a href="#info" data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/></svg>정보</a>
+<a href="#info" data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4.5" y="4" width="15" height="17" rx="2.5"/><path d="M8.5 10l2 2 4-4M8.5 16h7"/></svg>To-do</a>
 </div></nav>
 
 <div class="scrim" id="scrim"></div>
@@ -642,10 +642,10 @@ const rvTag=p=>{const r=RV[p.id];if(!r||r[0]==='free'||(r[0]==='q'&&!r[1]))retur
 const RES=[['호텔 포르자 삿포로 스테이션','12/11 체크인 14:00 → 12/14 체크아웃 11:00 · 11~13일 Forza Double Room 금연((비공개)) · 13~14일 Double Room 금연((비공개)) · 13일 방 이동 가능'],['대한항공 KE769 · KE770','12/11 13:00 인천 → 15:45 신치토세 · 12/16 16:55 → 20:10 인천 · 예약번호는 개인 보관'],['토마무 더 타워 by 호시노 리조트','12/14 체크인 15:00~24:00 → 12/16 체크아웃 11:00 · 트윈 스탠다드 · 조식 포함 · 예약번호 (비공개) · 변경·취소 불가']];
 const BOOK=[
 ['완료',[['fl','대한항공 KE769 · KE770','(비공개)',1],['h1','호텔 포르자 삿포로 스테이션 3박','(비공개) / (비공개)',1],['h2','토마무 더 타워 2박','(비공개)',1]]],
-['지금 바로 · 이번 주',[['tr1','14일 삿포로 → 토마무 교통 예약','JR 특급 오조라 5호(11:46) 지정석 · 에키넷 · 전석 지정석이라 꼭 미리'],['tr2','16일 토마무 → 신치토세공항 교통 예약','리조트 버스 704(추천) · 706 또는 JR'],['vjw','Visit Japan Web 등록 (2명 각자)','숙소 정보가 다 정해져서 지금 할 수 있어요'],['ins','여행자 보험',''],['biei','비에이 투어 갈지 결정 (간다면 12일)','빨리 매진돼요. 안 가면 체크해서 지우기'],['rest','12일 저녁 히츠지자 예약 (18:30)','구글맵에서 예약 가능 · 다른 곳으로 바꾸면 마사진(구루나비)·효우세츠노몬도 예약 가능'],['cruise','13일 오타루 운하 크루즈 (16시쯤 편)','데이 1,800엔 · 나이트 2,000엔'],['tmfood','14일 저녁 hal 뷔페 예약 (18:30, 90분)','30일 전부터 웹 예약 · 대인 ¥5,500 · 전날 취소 50%'],['act2','15일 점심 GARAKU 토마무점','예약 불가 · 11시 오픈 직후 가기']]],
-['출발 1~2주 전 · 12/1까지',[['act','토마무 스노 액티비티 · 스키 레슨 (15일 오후)','설상 활동은 12월 중순쯤 시작'],['sim','eSIM 또는 포켓 와이파이','두 사람 다'],['fx','엔화 환전','1인 2~3만엔 정도 · 신겐·토시·루쿠&우오헤이 등은 현금만'],['gear','방한 준비물','방수 방한화 · 아이젠 · 장갑 · 목도리 · 선글라스'],['swim','수영복','미나미나 비치(14일)'],['plug','돼지코 (11자 콘센트)','100V'],['card','해외 결제 카드 · 아이폰 Suica 설정','안 되면 현지에서 Kitaca']]],
-['출발 3~5일 전',[['wx','날씨 예보 확인','tenki.jp 10일 예보'],['room','포르자에 13일 방 이동 여부 문의','미리 알면 13일 아침이 편해요'],['webck','대한항공 웹 체크인','열리면 바로 둘이 붙은 좌석']]],
-['전날 · 당일',[['qr','Visit Japan Web QR 캡처 (2명)','인터넷 없어도 보이게'],['docs','e티켓 · 호텔 확인서 오프라인 저장',''],['pp','여권 2개',''],['go','10:30까지 인천공항 제2터미널','']]]
+['마감 있음 · 지금 바로',[['tr2','16일 리조트 버스 704 예약 (더 타워 10:40 → 공항 12:50)','12/7(월) 18시 마감 (이용 9일 전) · 그 뒤로는 요청 예약만 · 클룩 등'],['hal','14일 저녁 hal 뷔페 예약 (18:30, 2명)','30일 전부터 웹 예약이라 이미 열려 있어요 · 90분 · 대인 ¥5,500 · 전날 취소 50%'],['tr1','14일 JR 특급 오조라 5호 지정석 2장 (삿포로 11:46 → 토마무 13:22)','1인 ¥5,880 · 전석 지정석 · 에키넷(JR East Train Reservation)'],['rest','12일 저녁 히츠지자 예약 (18:30, 2명)','구글맵에서 예약 · 토요일 저녁이라 빨리'],['cruise','13일 오타루 운하 크루즈 (16시쯤 편, 2명)','공식 홈페이지에서 60일 전부터 · 데이 ¥1,800 · 나이트 ¥2,000'],['biei','비에이 투어 갈지 결정','간다면 12일 · 안 가면 체크해서 지우기']]],
+['이번 주 안에 · 12/4(금)까지',[['vjw','Visit Japan Web 등록 (2명 각자)','숙소·항공 정보가 다 정해져서 지금 할 수 있어요'],['ins','여행자 보험',''],['act','토마무 15일 오후 스노 액티비티 · 스키 레슨','프로그램마다 예약 필요 · 설상 활동은 12월 중순쯤 시작'],['sim','eSIM 또는 포켓 와이파이','두 사람 다'],['card','해외 결제 카드 · 아이폰 Suica 설정','안 되면 현지에서 Kitaca']]],
+['출발 전 주말까지 · 12/6~12/8',[['fx','엔화 환전','1인 2~3만엔 · 신겐·토시·루쿠&우오헤이 등은 현금만'],['gear','방한 준비물','방수 방한화 · 아이젠 · 장갑 · 목도리 · 선글라스 · 핫팩'],['swim','수영복','14일 미나미나 비치'],['plug','돼지코 (11자 콘센트)','100V'],['wx','날씨 예보 확인','tenki.jp 10일 예보'],['room','포르자에 문의: 13일 방 이동, 14일 체크아웃 후 짐 보관','이메일이나 체크인 때']]],
+['출발 전날 · 당일 · 12/10~12/11',[['webck','대한항공 웹 체크인','열리는 대로 바로 둘이 붙은 좌석 (사전 좌석 배정 불가 항공권)'],['qr','Visit Japan Web QR 캡처 (2명)','인터넷 없어도 보이게'],['docs','e티켓 · 호텔 · JR · 버스 · hal 예약 확인서 오프라인 저장',''],['pp','여권 2개',''],['go','10:30까지 인천공항 제2터미널','']]]
 ];
 
 const SHOPCAT=['간식·과자','차·식재료','뷰티·생활','상비약','기념품'];
@@ -761,7 +761,7 @@ function renderPlaces(){
  $('#plChips').innerHTML=PCATS.map(c=>`<button class="chip" aria-pressed="${c===pcat}" data-pc="${c}">${c}${c==='전체'?'':`<span>${P.filter(p=>p.cat===c).length}</span>`}</button>`).join('');
  const rsv=list.filter(p=>{const c=(RV[p.id]||[''])[0];return c==='must'||c==='rec'});
  let h=`<details class="grp"><summary><span><span class="h">예약 완료</span></span><span class="n">${RES.length}</span></summary>${RES.map(r=>`<div class="pl"><div><h4>${esc(r[0])}</h4><p class="d">${esc(r[1])}</p><div class="tags"><span class="pill mint">확정</span></div></div></div>`).join('')}</details>`;
- if(rsv.length)h+=`<details class="grp" open><summary><span><span class="h">예약 필수·추천</span><span class="s">미리 잡아둬야 하는 곳 · 숙소·교통은 정보 탭 준비 체크에</span></span><span class="n">${rsv.length}</span></summary>${rsv.sort((a,b)=>(RV[a.id][0]==='must'?0:1)-(RV[b.id][0]==='must'?0:1)).map(p=>plRow(p,RV[p.id][1])).join('')}</details>`;
+ if(rsv.length)h+=`<details class="grp" open><summary><span><span class="h">예약 필수·추천</span><span class="s">미리 잡아둬야 하는 곳 · 숙소·교통은 To-do 탭 체크리스트에</span></span><span class="n">${rsv.length}</span></summary>${rsv.sort((a,b)=>(RV[a.id][0]==='must'?0:1)-(RV[b.id][0]==='must'?0:1)).map(p=>plRow(p,RV[p.id][1])).join('')}</details>`;
  AREAS.forEach(a=>{const g=list.filter(p=>p.area===a[0]);if(!g.length)return;h+=`<details class="grp"${a[0]!=='bie'?' open':''}><summary><span><span class="h">${a[1]}</span><span class="s">${a[2]}</span></span><span class="n">${g.length}</span></summary>${g.map(p=>plRow(p,p.tip)).join('')}</details>`});
  $('#plList').innerHTML=h||'<div class="card small">이 종류의 장소가 없어요.</div>';
 }
@@ -796,7 +796,7 @@ $('#shopChips').addEventListener('click',e=>{const b=e.target.closest('[data-sc]
 $('#shopList').addEventListener('change',e=>{const c=e.target.closest('[data-sid]');if(!c)return;if(c.checked)done[c.dataset.sid]=1;else delete done[c.dataset.sid];ls.set('spr-shop',done);c.closest('.it').classList.toggle('done',c.checked);const n=SHOP.filter(s=>done[s.id]).length;$('#shopCnt').textContent=n+' / '+SHOP.length;$('#shopBar').style.width=(n/SHOP.length*100)+'%'});
 
 /* ---------- info ---------- */
-const ICH=[['i-book','준비 체크'],['i-vjw','입국 QR'],['i-stay','숙소'],['i-tax','면세'],['i-pay','팁·결제'],['i-cost','예상 비용'],['i-wx','날씨'],['i-map','지도'],['i-air','공항'],['i-tm','토마무 가는 법'],['i-move','교통'],['i-fx','환율'],['i-know','알아둘 것'],['i-sos','긴급']];
+const ICH=[['i-book','체크리스트'],['i-vjw','입국 QR'],['i-stay','숙소'],['i-tax','면세'],['i-pay','팁·결제'],['i-cost','예상 비용'],['i-wx','날씨'],['i-map','지도'],['i-air','공항'],['i-tm','토마무 가는 법'],['i-move','교통'],['i-fx','환율'],['i-know','알아둘 것'],['i-sos','긴급']];
 $('#infoChips').innerHTML=ICH.map(c=>`<button class="chip" data-go="${c[0]}">${c[1]}</button>`).join('');
 $('#infoChips').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)document.getElementById(b.dataset.go).scrollIntoView({behavior:'smooth',block:'start'})});
 $('#wxGrid').innerHTML=DAYS.map(d=>`<div class="${d.base==='tom'?'tm':''}"><div class="d">${d.d} ${d.base==='tom'?'토마무':d.base==='ota'?'오타루':'삿포로'}</div><div class="hi">${d.hi}°</div><div class="lo">${d.lo}°${d.base==='tom'?' 안팎':''}</div></div>`).join('');
