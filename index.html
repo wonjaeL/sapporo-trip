@@ -187,7 +187,7 @@ nav.tabs svg{width:24px;height:24px}
 .stbl th{text-align:left;font-size:13px;color:var(--mute);font-weight:500;padding:8px 8px 8px 0}
 .stbl td{padding:10px 8px 10px 0;border-top:1px solid var(--line);vertical-align:top}
 .stbl td:first-child{white-space:nowrap;color:var(--mute)}
-.stbl td:nth-child(2){font-weight:700;color:var(--ink)}
+.stbl td:nth-child(2){font-weight:700;color:var(--ink)}.stbl [data-w] .wt{margin-top:4px;font-size:11.5px}
 .srow{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
 .srow:first-child{border-top:0;padding-top:0}.srow b{color:var(--ink)}
 
@@ -304,6 +304,13 @@ nav.tabs div{grid-template-columns:repeat(5,1fr)}
 .opt .pill{font-size:11.5px;padding:1px 7px}
 .ib2{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:var(--icebg);color:var(--ice)}.ib2 svg{width:18px;height:18px}
 .ev .meta .oc{color:var(--lilac)}
+
+.wt{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap;vertical-align:1px}
+.wt::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.wl{background:var(--redbg);color:var(--red)}.wm{background:var(--peachbg);color:var(--peach)}.ws{background:var(--mintbg);color:var(--mint)}.wn{background:var(--graybg);color:var(--gray)}.wr{background:var(--icebg);color:var(--ice)}
+.ev .meta .wt{font-size:11.5px}
+.wtd{line-height:1.6}.wtd .wt{margin-right:4px}
+.wleg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -349,24 +356,24 @@ nav.tabs div{grid-template-columns:repeat(5,1fr)}
 
 <h2 class="sh" id="sj-food">식당·카페</h2>
 <div class="card stbl-wrap"><table class="stbl">
-<thead><tr><th>날짜</th><th>가게</th><th>메뉴</th></tr></thead>
+<thead><tr><th>날짜</th><th>가게 · 보통 대기</th><th>메뉴</th></tr></thead>
 <tbody>
-<tr><td><span class="dt">11</span>저녁</td><td>회전초밥 토리톤 기타8조점</td><td>회전초밥</td></tr>
-<tr><td><span class="dt">12</span>점심</td><td>스프카레 샤바조</td><td>양뼈 육수 스프카레</td></tr>
-<tr><td><span class="dt">12</span>카페</td><td>키타카로 삿포로 본관</td><td>디저트 세트</td></tr>
-<tr><td><span class="dt">12</span>저녁</td><td>히츠지자</td><td>징기스칸(양고기 구이)</td></tr>
-<tr><td><span class="dt">12</span>2차</td><td>파르페, 코히, 사케, 사토</td><td>시메 파르페</td></tr>
-<tr><td><span class="dt">13</span>간식</td><td>키타이치 홀</td><td>크림 젠자이, 음료</td></tr>
-<tr><td><span class="dt">13</span>간식</td><td>카마에이 어묵</td><td>갓 튀긴 어묵</td></tr>
-<tr><td><span class="dt">13</span>점심</td><td>돈베에 오타루 운하점</td><td>해산물 덮밥</td></tr>
-<tr><td><span class="dt">13</span>맥주</td><td>오타루 맥주 오타루창고 No.1</td><td>수제 맥주</td></tr>
-<tr><td><span class="dt">13</span>저녁</td><td>라멘 삿포로 일립암</td><td>미소라멘</td></tr>
-<tr><td><span class="dt">14</span>아침</td><td>테이쇼쿠 메시야 (장외시장)</td><td>4품 해산물 덮밥</td></tr>
+<tr><td><span class="dt">11</span>저녁</td><td>회전초밥 토리톤 기타8조점<br><span data-w="g74"></span></td><td>회전초밥</td></tr>
+<tr><td><span class="dt">12</span>점심</td><td>스프카레 샤바조<br><span data-w="g81"></span></td><td>양뼈 육수 스프카레</td></tr>
+<tr><td><span class="dt">12</span>카페</td><td>키타카로 삿포로 본관<br><span data-w="p10"></span></td><td>디저트 세트</td></tr>
+<tr><td><span class="dt">12</span>저녁</td><td>히츠지자<br><span data-w="p7"></span></td><td>징기스칸(양고기 구이)</td></tr>
+<tr><td><span class="dt">12</span>2차</td><td>파르페, 코히, 사케, 사토<br><span data-w="g80"></span></td><td>시메 파르페</td></tr>
+<tr><td><span class="dt">13</span>간식</td><td>키타이치 홀<br><span data-w="p19"></span></td><td>크림 젠자이, 음료</td></tr>
+<tr><td><span class="dt">13</span>간식</td><td>카마에이 어묵<br><span data-w="p27"></span></td><td>갓 튀긴 어묵</td></tr>
+<tr><td><span class="dt">13</span>점심</td><td>돈베에 오타루 운하점<br><span data-w="p25"></span></td><td>해산물 덮밥</td></tr>
+<tr><td><span class="dt">13</span>맥주</td><td>오타루 맥주 오타루창고 No.1<br><span data-w="g43"></span></td><td>수제 맥주</td></tr>
+<tr><td><span class="dt">13</span>저녁</td><td>라멘 삿포로 일립암<br><span data-w="g82"></span></td><td>미소라멘</td></tr>
+<tr><td><span class="dt">14</span>아침</td><td>테이쇼쿠 메시야 (장외시장)<br><span data-w="j1"></span></td><td>4품 해산물 덮밥</td></tr>
 <tr><td><span class="dt">14</span>점심</td><td>기차 안</td><td>에키벤</td></tr>
-<tr><td><span class="dt">14</span>저녁</td><td>뷔페 다이닝 hal</td><td>게·연어 중심 해산물 뷔페</td></tr>
-<tr><td><span class="dt">15</span>점심</td><td>스프카레 GARAKU ~토마무의 숲~</td><td>스프카레</td></tr>
+<tr><td><span class="dt">14</span>저녁</td><td>뷔페 다이닝 hal<br><span data-w="h1"></span></td><td>게·연어 중심 해산물 뷔페</td></tr>
+<tr><td><span class="dt">15</span>점심</td><td>스프카레 GARAKU ~토마무의 숲~<br><span data-w="gk"></span></td><td>스프카레</td></tr>
 <tr><td><span class="dt">15</span>저녁</td><td>호타루 스트리트 (현장에서 선택)</td><td>라멘, 스테이크, 해산물 덮밥, 버거 중</td></tr>
-<tr><td><span class="dt">16</span>점심</td><td>신치토세공항 국내선</td><td>이치겐 라멘, 키노토야 소프트 등</td></tr>
+<tr><td><span class="dt">16</span>점심</td><td>신치토세공항 국내선<br><span data-w="p9"></span></td><td>이치겐 라멘, 키노토야 소프트 등</td></tr>
 </tbody></table></div>
 
 <h2 class="sh" id="sj-eat">먹게 될 음식</h2>
@@ -696,6 +703,38 @@ const OPT={
 '16-10:40':[['!리조트 버스 706','더 타워 12:40 → 공항 14:50. 점심까지 먹고 출발, 대신 공항 쇼핑 시간은 거의 없어요.'],['!JR 특급 + 미나미치토세 환승','토마무역까지 셔틀, 약 ¥8,700. 짐 들고 한 번 갈아타요.']],
 '16-13:00':[['g78','새우 육수 라멘, 국내선 3층.'],['!홋카이도 라멘 도장','국내선 3층. 홋카이도 각지 라멘집이 모여 있어요.']],
 };
+/* 대기 시간: [등급, 요약, 자세히]  등급 l=1시간 이상, m=30분 안팎, s=짧음, n=거의 없음, r=예약하면 없음 */
+const WAIT={
+g74:['l','1~2시간','구글 리뷰에는 2~3시간 대기 후기가 많고, 평일에도 개점 5분 전에 50명 넘게 줄 섰다는 타베로그 후기가 있어요. 금요일 저녁이라 도착하자마자 대기 접수부터 하고, LINE 알림을 받으며 바로 옆 아리오에서 기다려요.'],
+g81:['s','오픈 직후 거의 없음','현지 방문기에서 대기가 적은 곳으로 소개돼요. 11:30 오픈에 맞춰 가면 바로 앉을 수 있고, 핫페퍼로 예약도 돼요.'],
+p10:['m','점심 피크 줄','2층 카페는 오픈 전부터 줄이 생기고 15:20쯤 줄을 마감해요. 분 단위 대기 후기는 찾지 못했어요. 점심 피크가 지난 13시대가 상대적으로 나아요.'],
+p7:['r','예약하면 없음','구글맵 예약 후기가 여러 건이에요. 예약 없이 토요일 저녁에 가면 기다리거나 못 들어갈 수 있어요.'],
+g80:['l','밤 1시간 안팎','평일 오후엔 대기가 없었고 밤엔 1시간 기다렸다는 리뷰, 토요일 밤엔 줄이 너무 길어 포기했다는 후기가 있어요. 예약은 안 돼요. 새 건물로 옮기면서 좌석이 늘고 오후부터 열어서, 저녁 전에 들르면 거의 안 기다려요.'],
+p19:['s','11:30 전엔 짧음','11:30쯤부터 줄이 생긴다는 리뷰가 많아요. 10시대에 들어가면 수월해요.'],
+p27:['n','거의 없음','포장 줄이라 금방 빠져요. 늦으면 인기 어묵이 품절돼요.'],
+p26:['n','거의 없음',''],
+p21:['n','거의 없음',''],
+p25:['s','짧은 편','줄 서는 곳으로 알려진 곳은 아니고, 가게 공식 페이지에서 온라인 예약이 돼요. 일요일 점심이라 걱정되면 예약해 두세요.'],
+g43:['n','거의 없음','넓은 양조장이라 대기가 거의 없어요. 좌석 예약도 돼요.'],
+g82:['m','저녁 30분 안팎','저녁엔 30분쯤 줄을 섰다는 리뷰가 있어요. 가게 공식 사이트에서 좌석 예약을 하면(1인 110엔 추가) 기다리지 않아요. 저녁 영업시간이 사이트마다 달라서(구루나비는 수~일 17~19시) 예약하면서 확인하세요.'],
+j1:['n','거의 없음','시장 안 식당이라 관광객이 적은 시간에는 바로 앉아요. 11시 전에 가야 아침 할인가예요.'],
+h1:['r','예약제','90분 완전 예약제라 예약하면 기다리지 않아요.'],
+gk:['m','점심 피크 줄','예약을 받지 않는 35석 가게예요. 분 단위 대기 후기는 찾지 못했어요. 11시 오픈 직후가 수월하고, 리조트 공식 가게 페이지에서 영업 상태를 확인할 수 있어요.'],
+n1:['m','줄 선 순서','저녁 예약을 받지 않아요. 분 단위 대기 후기는 찾지 못했어요.'],
+p9:['s','10~30분','우유 소프트 줄은 10~30분이라는 리뷰가 있어요.'],
+g78:['m','늘 줄 있음','9시 전부터 줄이 생긴다는 리뷰가 있어요.'],
+p8:['l','1시간 반 안팎','오타루 운하점은 대기 1시간 반이라는 리뷰가 있어요. 핫페퍼에서 오전 10시 타임만 요청 예약이 돼요.'],
+g37:['l','1시간 이상','17시 개점 전부터 줄 서고 1시간 넘게 기다린다는 리뷰가 많아요. 최대 5시간 넘게 줄이 섰던 적도 있다고 해요. 근처 분점 3곳은 같은 메뉴에 대기가 짧다는 팁이 있어요.'],
+p6:['m','번호표 대기','1층 기계에서 번호표를 받고 폰 알림으로 기다려요. 회전은 빠른 편이에요.'],
+p2:['m','피크엔 김','오픈 전부터 줄 서는 곳이에요. 15~16시에 가면 짧다는 팁이 있어요.'],
+p1:['m','피크 1시간','식권을 사고 줄 서요. 피크엔 1시간쯤이지만 줄은 빨리 줄어든다는 평이에요.'],
+p35:['r','예약하면 없음','구루나비에서 예약할 수 있어요.'],
+g73:['s','짧은 편','번호표 대기예요. 근처 가게 번호표를 같이 받아 두라는 팁이 있어요.'],
+g52:['n','거의 없음',''],
+g51:['s','오픈 15분 전 도착','예약석 60%, 자유석 40%예요. 오픈 15분 전에 가라는 리뷰가 있어요.'],
+};
+const WL={l:['wl','대기 '],m:['wm','대기 '],s:['ws','대기 '],n:['wn','대기 '],r:['wr','']};
+const waitChip=id=>{const w=WAIT[id];if(!w)return '';return `<span class="wt ${WL[w[0]][0]}">${WL[w[0]][1]}${esc(w[1])}</span>`};
 /* status: d=일정 날짜id, a=대안 날짜id, n=미포함 */
 const P=[
 ['p1','sap','에비소바 이치겐 총본점','음식','えびそば一幻 総本店','새우 향 진한 라멘. 튀김가루를 풀어 먹고 주먹밥 추가 추천','11:00~03:00 (L.O. 02:30), 부정기 휴무','늦게까지 해서 밤 라멘으로 좋음. 신치토세공항에도 지점','a11','',[['mungnyambot','https://www.instagram.com/mungnyambot/reel/DfzDRGaCy5Z/']]],
@@ -982,12 +1021,12 @@ const KIND={food:'식사',cafe:'카페·간식',spot:'관광',shop:'쇼핑',move
 function evKind(e,p){if(p){const c=p.cat;if(c==='음식')return 'food';if(c==='카페·디저트'||c==='바·술')return 'cafe';if(c==='쇼핑')return 'shop';return 'spot'}const h=e.h;if(/체크인|체크아웃|숙소|조식/.test(h))return 'stay';if(/JR|버스|출발|도착|셔틀|공항|→/.test(h))return 'move';if(/점심|저녁|에키벤/.test(h))return 'food';return 'etc'}
 const short=t=>{t=String(t).split(/\(|·|,\s/)[0].trim();return t.length>22?t.slice(0,21)+'…':t};
 function optHTML(op){if(!op.length)return '';return `<div class="opts">`+op.map((o,i)=>{const pl=o[0][0]==='!'?null:PM[o[0]];const nm=pl?pl.name:o[0].slice(1);const g=pl&&GR[pl.id];
- return `<div class="opt"><span class="ob"><span class="on">${i+2}안</span>${pl?`<button class="nm" data-pid="${pl.id}">${esc(nm)}</button>`:`<b>${esc(nm)}</b>`}${g?` <span class="star">★ ${g[0]}</span>`:''}${pl&&pl.warn?` <span class="pill red">${esc(pl.warn)}</span>`:''}<small>${esc(o[1])}</small></span>${pl?`<a class="ib2" href="${gmap(pl.ja)}" target="_blank" rel="noopener" aria-label="${esc(nm)} 구글맵">${ICO.pin}</a>`:''}</div>`}).join('')+`</div>`}
+ return `<div class="opt"><span class="ob"><span class="on">${i+2}안</span>${pl?`<button class="nm" data-pid="${pl.id}">${esc(nm)}</button>`:`<b>${esc(nm)}</b>`}${g?` <span class="star">★ ${g[0]}</span>`:''}${pl&&WAIT[pl.id]?' '+waitChip(pl.id):''}${pl&&pl.warn?` <span class="pill red">${esc(pl.warn)}</span>`:''}<small>${esc(o[1])}</small></span>${pl?`<a class="ib2" href="${gmap(pl.ja)}" target="_blank" rel="noopener" aria-label="${esc(nm)} 구글맵">${ICO.pin}</a>`:''}</div>`}).join('')+`</div>`}
 function renderDay(){
  const d=DAYS.find(x=>x.id===day);
  const evs=`<div class="tlh"><h3>시간표</h3><button class="btn g sm" id="evAll">모두 펼치기</button></div><div class="tl">`+d.ev.map((e,i)=>{const p=e.pid&&PM[e.pid];const q=e.q||(p&&p.ja);const g=p&&GR[p.id];const k=evKind(e,p);const op=OPT[d.id+'-'+e.t]||[];
- const meta=[g?`<span class="star">★ ${g[0]}</span>`:'',e.cost?`<span>${esc(short(e.cost))}</span>`:'',!e.cost&&e.mv?`<span>${esc(short(e.mv))}</span>`:'',p&&RV[p.id]&&(RV[p.id][0]==='must'||RV[p.id][0]==='rec')?`<span class="rv">${RVL[RV[p.id][0]][0]}</span>`:'',op.length?`<span class="oc">2·3안</span>`:''].filter(Boolean).join('');
- const body=`${e.sub?`<p class="sub">${esc(e.sub)}</p>`:''}${e.why?`<div class="why"><b>${e.alt?'이렇게 바꿀 수 있어요':'왜 여기?'}</b>${esc(e.why)}</div>`:''}${e.mv?`<div class="mv"><b>이동</b>${esc(e.mv)}</div>`:''}${e.cost?`<div class="mv"><b>비용</b>${esc(e.cost)}</div>`:''}${e.tip?`<div class="tip"><b>팁</b>${esc(e.tip)}</div>`:''}${g?`<p class="gtip"><b>구글 리뷰</b>${esc(g[2])}</p>`:''}${optHTML(op)}${(q||p)?`<div class="acts">${q?`<a class="btn" href="${gmap(q)}" target="_blank" rel="noopener">${ICO.pin}구글맵</a>`:''}${p?`<button class="btn g" data-pid="${p.id}">${ICO.info}장소 정보</button>`:''}</div>`:''}`;
+ const meta=[p&&WAIT[p.id]?waitChip(p.id):'',g?`<span class="star">★ ${g[0]}</span>`:'',e.cost?`<span>${esc(short(e.cost))}</span>`:'',!e.cost&&e.mv?`<span>${esc(short(e.mv))}</span>`:'',p&&RV[p.id]&&(RV[p.id][0]==='must'||RV[p.id][0]==='rec')?`<span class="rv">${RVL[RV[p.id][0]][0]}</span>`:'',op.length?`<span class="oc">2·3안</span>`:''].filter(Boolean).join('');
+ const body=`${e.sub?`<p class="sub">${esc(e.sub)}</p>`:''}${e.why?`<div class="why"><b>${e.alt?'이렇게 바꿀 수 있어요':'왜 여기?'}</b>${esc(e.why)}</div>`:''}${e.mv?`<div class="mv"><b>이동</b>${esc(e.mv)}</div>`:''}${e.cost?`<div class="mv"><b>비용</b>${esc(e.cost)}</div>`:''}${p&&WAIT[p.id]?`<div class="mv wtd"><b>대기</b>${waitChip(p.id)}${WAIT[p.id][2]?` ${esc(WAIT[p.id][2])}`:''}</div>`:''}${e.tip?`<div class="tip"><b>팁</b>${esc(e.tip)}</div>`:''}${g?`<p class="gtip"><b>구글 리뷰</b>${esc(g[2])}</p>`:''}${optHTML(op)}${(q||p)?`<div class="acts">${q?`<a class="btn" href="${gmap(q)}" target="_blank" rel="noopener">${ICO.pin}구글맵</a>`:''}${p?`<button class="btn g" data-pid="${p.id}">${ICO.info}장소 정보</button>`:''}</div>`:''}`;
  const has=body.trim().length>0;
  return has?`<details class="ev k-${k}${e.alt?' alt':''}"><summary><span class="t">${esc(e.t)}</span><span class="dot"></span><span class="b"><span class="kd">${KIND[k]}</span><h4>${esc(e.h)}</h4>${meta?`<span class="meta">${meta}</span>`:''}</span><span class="cv"></span></summary><div class="evb">${body}</div></details>`
   :`<div class="ev k-${k} flat"><div class="sm2"><span class="t">${esc(e.t)}</span><span class="dot"></span><span class="b"><span class="kd">${KIND[k]}</span><h4>${esc(e.h)}</h4></span></div></div>`}).join('')+`</div>`;
@@ -1007,7 +1046,7 @@ const RVF=[['all','전체'],['need','예약 필수·추천'],['can','예약 가�
 const rvOk=p=>{const c=(RV[p.id]||[''])[0];return prv==='all'||(prv==='need'&&(c==='must'||c==='rec'))||(prv==='can'&&c==='can')||(prv==='line'&&c==='line')};
 function stTag(p){const t=p.st[0],id=p.st.slice(1);if(t==='d')return `<span class="pill ice">일정 ${DAYNAME[id]}</span>`;if(t==='a')return `<span class="pill lilac">대안 ${DAYNAME[id]}</span>`;return '<span class="pill">미포함</span>'}
 function plRow(p,extra){const g=GR[p.id];const tags=stTag(p)+rvTag(p)+(p.warn?`<span class="pill red">${esc(p.warn)}</span>`:'');
- return `<div class="pl"><button class="plb" data-pid="${p.id}"><span class="pn"><b>${esc(p.name)}</b>${g?`<span class="star">★ ${g[0]}<small> (${g[1]})</small></span>`:''}</span><span class="pd">${esc(p.cat)} · ${esc(p.pt)}</span>${extra?`<span class="px">${esc(extra)}</span>`:''}<span class="tags">${tags}</span></button><a class="ib" href="${gmap(p.ja)}" target="_blank" rel="noopener" aria-label="${esc(p.name)} 구글맵">${ICO.pin}</a></div>`}
+ return `<div class="pl"><button class="plb" data-pid="${p.id}"><span class="pn"><b>${esc(p.name)}</b>${g?`<span class="star">★ ${g[0]}<small> (${g[1]})</small></span>`:''}${WAIT[p.id]?waitChip(p.id):''}</span><span class="pd">${esc(p.cat)} · ${esc(p.pt)}</span>${extra?`<span class="px">${esc(extra)}</span>`:''}<span class="tags">${tags}</span></button><a class="ib" href="${gmap(p.ja)}" target="_blank" rel="noopener" aria-label="${esc(p.name)} 구글맵">${ICO.pin}</a></div>`}
 function renderPlaces(){
  const list=P.filter(p=>(pcat==='전체'||p.cat===pcat)&&rvOk(p));
  $('#rvChips').innerHTML=RVF.map(f=>`<button class="chip" aria-pressed="${f[0]===prv}" data-rv="${f[0]}">${f[1]}${f[0]==='all'?'':`<span>${P.filter(p=>{const c=(RV[p.id]||[''])[0];return f[0]==='need'?(c==='must'||c==='rec'):c===f[0]}).length}</span>`}</button>`).join('');
@@ -1028,7 +1067,7 @@ function openPlace(id){const p=PM[id];if(!p)return;
  const g=GR[p.id];
  $('#shBody').innerHTML=`<p class="eyebrow">${esc(p.cat)}</p><h2 id="shT">${esc(p.name)}</h2><p style="margin:4px 0 0;color:var(--mute)">${esc(p.pt)}</p>
  ${p.warn?`<div class="note red"><b>휴무 주의</b>${esc(p.warn)}</div>`:''}
- <dl class="kv">${g?`<dt>구글맵 평점 · 리뷰 요약 (12월 1일 기준)</dt><dd><span class="pill gold">★ ${g[0]} <small>(리뷰 ${g[1]})</small></span><br>${esc(g[2])}</dd>`:''}${RV[p.id]&&RV[p.id][0]!=='free'?`<dt>예약</dt><dd><span class="pill ${RVL[RV[p.id][0]][1]}">${RVL[RV[p.id][0]][0]}</span>${RV[p.id][1]?` ${esc(RV[p.id][1])}`:''}</dd>`:''}<dt>영업시간·휴무</dt><dd>${esc(p.hrs)}</dd>${p.tip?`<dt>알아둘 점</dt><dd>${esc(p.tip)}</dd>`:''}<dt>언제 가나</dt><dd>${when}</dd><dt>구글맵 검색용 이름</dt><dd><div class="ja"><b>${esc(p.ja)}</b><button class="btn g" id="cpy">복사</button></div></dd></dl>
+ <dl class="kv">${g?`<dt>구글맵 평점 · 리뷰 요약 (12월 1일 기준)</dt><dd><span class="pill gold">★ ${g[0]} <small>(리뷰 ${g[1]})</small></span><br>${esc(g[2])}</dd>`:''}${RV[p.id]&&RV[p.id][0]!=='free'?`<dt>예약</dt><dd><span class="pill ${RVL[RV[p.id][0]][1]}">${RVL[RV[p.id][0]][0]}</span>${RV[p.id][1]?` ${esc(RV[p.id][1])}`:''}</dd>`:''}${WAIT[p.id]?`<dt>보통 대기</dt><dd>${waitChip(p.id)}${WAIT[p.id][2]?`<br>${esc(WAIT[p.id][2])}`:''}</dd>`:''}<dt>영업시간·휴무</dt><dd>${esc(p.hrs)}</dd>${p.tip?`<dt>알아둘 점</dt><dd>${esc(p.tip)}</dd>`:''}<dt>언제 가나</dt><dd>${when}</dd><dt>구글맵 검색용 이름</dt><dd><div class="ja"><b>${esc(p.ja)}</b><button class="btn g" id="cpy">복사</button></div></dd></dl>
  <div class="stack"><a class="btn" href="${gmap(p.ja)}" target="_blank" rel="noopener">${ICO.pin}구글맵에서 보기</a>${p.reels.map(r=>`<a class="btn g" href="${esc(r[1])}" target="_blank" rel="noopener">@${esc(r[0])} 릴스 보기</a>`).join('')}</div>`;
  $('#cpy').addEventListener('click',()=>{try{navigator.clipboard.writeText(p.ja).then(()=>toast('복사했어요'),()=>toast('길게 눌러 복사하세요'))}catch(e){toast('길게 눌러 복사하세요')}});
  $('#scrim').classList.add('on');$('#sheet').classList.add('on');$('#shX').focus();}
@@ -1128,7 +1167,7 @@ function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.sl
 window.addEventListener('hashchange',route);
 document.querySelectorAll('.sday').forEach(b=>b.addEventListener('click',()=>{day=b.dataset.go;ls.set('spr-day',day);renderStops();renderDay();location.hash='schedule';requestAnimationFrame(()=>{const s=$(`.stop[data-day="${day}"]`);if(s)s.scrollIntoView({inline:'center',block:'nearest'})})}));
 
-renderStops();renderDay();renderPlaces();renderShop();renderBook();renderNext();renderWx();route();loadWx();document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadWx()});
+renderStops();renderDay();renderPlaces();renderShop();document.querySelectorAll('[data-w]').forEach(e=>e.innerHTML=waitChip(e.dataset.w));renderBook();renderNext();renderWx();route();loadWx();document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadWx()});
 requestAnimationFrame(()=>{const b=$(`.stop[data-day="${day}"]`);if(b)b.scrollIntoView({inline:'center',block:'nearest'})});
 }
 </script>
