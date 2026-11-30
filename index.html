@@ -292,6 +292,18 @@ nav.tabs div{grid-template-columns:repeat(5,1fr)}
 .it .wh{margin:3px 0 0;font-size:12.5px;color:var(--mute)}
 .it .pr{text-align:right;white-space:nowrap;padding-top:1px}.it .pr b{display:block;font-size:15px}.it .pr small{font-size:12px;color:var(--mute)}
 .it.done .pr,.it.done .ds{opacity:.5}
+
+.opts{margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 12px;border-top:1px solid var(--line);background:rgba(255,255,255,.015)}
+.opt:first-child{border-top:0}
+.opt .on{display:inline-block;font-size:11.5px;font-weight:700;color:var(--lilac);background:var(--lilacbg);border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:1px}
+.opts{position:relative;z-index:1;background:var(--sf)}@media(max-width:480px){.evb .opts{margin-left:-76px}}
+.opt .ob{min-width:0;font-size:15px}.opt .ob b{font-weight:700}
+.opt .nm{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:#4a5868;text-underline-offset:3px;cursor:pointer;text-align:left}
+.opt small{display:block;color:var(--mute);font-size:13px;margin-top:2px;line-height:1.5}
+.opt .pill{font-size:11.5px;padding:1px 7px}
+.ib2{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:var(--icebg);color:var(--ice)}.ib2 svg{width:18px;height:18px}
+.ev .meta .oc{color:var(--lilac)}
 </style>
 </head>
 <body>
@@ -644,6 +656,46 @@ const ALTS={
 '16':[['이동 · 버스 704 대신',[['!리조트 버스 706 · 더 타워 12:40 → 공항 14:50','리조트에서 점심까지 먹고 출발. 공항에서 세관 확인과 체크인까지 1시간 남짓이라 쇼핑 시간은 거의 없어요.'],['!JR 특급 + 미나미치토세 환승','토마무역까지 셔틀, 1시간 13분~. 약 ¥8,700. 짐 들고 한 번 갈아타요.']]],['공항 점심',[['g78','이치겐 공항점 (구글맵 3.9, 본점보다 짜다는 평)'],['g42','가라쿠 공항점'],['p9','키노토야 우유 소프트']]]]
 };
 const AREAS=[['sap','삿포로 시내에 있을 때','11일(금) – 14일(월) 오전'],['ota','오타루 가는 날','13일(일)'],['out','삿포로 외곽','시간 나면 · 반나절씩'],['tom','토마무에 있을 때','14일(월) – 16일(수) 오전'],['air','신치토세공항','11일 도착 · 16일 출발'],['bie','비에이·후라노 투어를 간다면','아직 미정 · 하루 통째로'],['etc','이번 동선 밖','다른 도시 · 숙소 후보였던 곳']];
+/* 각 일정의 2안·3안: key = 날짜-시간 */
+const OPT={
+'11-16:50':[['!JR 쾌속 에어포트 지정석 U시트','4호차. 1인 ¥2,230으로 짐 들고 확실히 앉아 가요.'],['!공항 연락버스 (삿포로 시내행)','짐을 버스 아래에 싣고 역·호텔 근처에 내려요. 약 1시간 10분, 눈 오면 더 걸려요. 요금은 탈 때 확인.']],
+'11-18:00':[['g51','숙소 근처, 21:30까지라 토리톤 대기가 너무 길 때 좋아요.'],['g38','저렴한 해산물 이자카야, 현금만.']],
+'11-20:15':[['p13','TV타워 전망대에서 일루미네이션을 위에서 보기. 22시까지라 늦어도 괜찮아요.'],['g41','금·토 20시~자정만 여는 시메 젤라토.']],
+'12-10:00':[['g73','8시 오픈 해산물 덮밥으로 아침을 먹고 시작.'],['p15','하얀 목조 건물과 눈 덮인 공원.']],
+'12-10:45':[['!시계탑은 밖에서 사진만','길 건너편에서 찍는 게 대표 구도라 5분이면 충분해요. 남는 시간은 샤바조 줄 서기에.'],['!치카호 지하보행공간 산책','삿포로역~오도리를 지하로 이어 걷는 길. 눈이 많이 오는 날 이동용으로 좋아요.']],
+'12-11:30':[['p6','토요일 11시 오픈, 스스키노.'],['g70','다시 육수 스프카레, 이후 다누키코지 쇼핑과 동선이 이어져요.']],
+'12-13:00':[['p11','삿포로역 쪽, 11시부터.'],['!롯카테이 삿포로 본점 찻집','삿포로역 남쪽. 마루세이 버터샌드 본가의 카페. 운영시간은 가서 확인.']],
+'12-14:15':[['!다이마루·스텔라플레이스 (삿포로역)','숙소 바로 옆 실내 쇼핑. 짐 두러 가기 편해요.'],['g40','다누키코지 동쪽 끝이라 이어서 들르기 좋아요.']],
+'12-16:00':[['g76','닛카 간판이 정면으로 보이는 무료 포토존.'],['!오도리 공원 일루미네이션만 산책','무료. 전날 마켓에서 못 본 구역을 걸어요.']],
+'12-18:30':[['p35','평점이 가장 높고 17~23시.'],['g37','예약 없이 줄 서는 원조집, 새벽까지 해요.']],
+'12-20:30':[['g41','토요일 20시~자정, 파르페 대신 젤라토.'],['g60','술 한잔 더 하고 싶을 때.']],
+'13-08:20':[['!JR 쾌속 에어포트 U시트로 오타루까지','오타루역에서 내려 운하부터 보는 북→남 순서가 돼요. 지정석 운임 포함 ¥1,800.'],['!고속 오타루호 버스','삿포로역 앞에서 출발, 약 1시간. 눈 오는 날엔 JR이 더 정확해요.']],
+'13-09:05':[['!건너뛰고 오르골당으로 바로','눈이 많이 오거나 추우면 생략해도 동선에 문제 없어요.'],['!메르헨 교차로 증기시계','오르골당 바로 앞. 15분마다 증기를 뿜는 시계 앞에서 사진.']],
+'13-09:20':[['g69','유리 공방 구경으로 시작.'],['p26','말차 디저트로 쉬어 가기.']],
+'13-09:50':[['!르타오 파토스','사카이마치도리의 다른 르타오 매장. 2층 카페가 본점보다 한산해요.'],['!키타카로 오타루 본관','사카이마치도리. 버터케이크·슈크림을 살 수 있어요.']],
+'13-10:20':[['!오타루 데누키코지','운하 옆 옛 거리 재현 골목. 작은 먹거리 가게가 모여 있어요.'],['!운하부터 먼저','사람이 적을 때 운하 사진을 먼저 찍고 사카이마치로 되돌아와요.']],
+'13-10:40':[['p26','말차 파르페·소프트, 줄이 짧아요.'],['!르타오 본점 카페','메르헨 교차로. 케이크 세트로 대신.']],
+'13-11:50':[['p26','사와와 말차 소프트로 간식 대신.'],['!르타오 본점 1층 소프트크림','들고 다니며 먹기 좋아요.']],
+'13-12:30':[['p8','우니동 평점 4.8, 대기 1시간 반 정도.'],['!마사즈시 본점','오타루 스시야도리의 대표 스시집. 런치 세트가 있고 예약 추천.']],
+'13-13:40':[['!오타루 운하 플라자 실내 구경','운하 앞 옛 창고 건물. 추울 때 몸 녹이며 기념품 구경.'],['!덴구야마 로프웨이','오타루 시내와 바다 전망. 오타루역에서 버스로 가야 해서 시간 여유가 있을 때만. 운행 시간 확인.']],
+'13-15:00':[['p19','아침에 줄 때문에 못 갔다면 이 시간에.'],['p21','르타오 본점 카페에서 케이크 한 조각.']],
+'13-16:00':[['!다음 편 나이트 크루즈','해가 완전히 진 뒤라 가스등이 더 선명해요. 1인 ¥2,000.'],['!중앙교에서 가스등 점등 보기','무료. 크루즈 대신 다리 위에서 사진.']],
+'13-17:00':[['!JR 쾌속 에어포트 U시트','확실히 앉아서 돌아가기. 운임 포함 ¥1,800.'],['p28','오타루에서 저녁까지 먹고 19시 이후 열차로 복귀.']],
+'13-18:00':[['p2','미소라멘 대표, 새벽 1시까지라 늦어도 돼요. 현금만.'],['p1','새우 육수 라멘. 새벽 3시까지라 늦게 돌아와도 돼요.']],
+'14-09:00':[['g73','월요일 8시 오픈, 숙소에서 더 가까워요.'],['g52','니조시장 맞은편, 7시부터 대기 없이.']],
+'14-11:46':[['!JR 특급 토카치 3호','삿포로 10:45 → 토마무 12:29. 한 시간 일찍 도착해서 무효 테라스를 여유 있게.'],['!리조트 전용 버스 (삿포로 → 토마무)','숙박객 예약제. 짐 들고 갈아타지 않아요. 시간·요금은 공식 안내 확인.']],
+'14-14:00':[['!15일 아침으로 미루기','서리꽃은 맑고 추운 아침에 가장 잘 보여요. 오늘은 체크인하고 쉬기.'],['t3','날씨가 흐리면 실내 파도풀부터.']],
+'14-16:00':[['t4','해 지기 전 숲 노천탕.'],['t6','호타루 스트리트 구경·쇼핑.']],
+'14-18:30':[['n1','고기·치즈 중심 뷔페 ¥5,500, 예약 불가.'],['t6','호타루 스트리트에서 단품으로.']],
+'14-20:30':[['!21시 이후에 가기','줄이 빠져서 한산해요. 마지막 입장 21:25.'],['t4','키린노유에서 별 보기, 23시까지.']],
+'15-09:00':[['t2','흐리면 전망 대신 카페에서 쉬기.'],['t3','늦잠 자고 미나미나 비치.']],
+'15-11:30':[['!라멘 다케조 (호타루 스트리트)','스프카레 줄이 길면 라멘으로.'],['!버거 츠키노 (호타루 스트리트)','가볍게 버거.']],
+'15-13:00':[['t3','추위가 싫으면 실내 파도풀.'],['t2','KUMO Cafe에서 무효 초콜릿.']],
+'15-17:00':[['t3','미나미나 비치 (20시까지).'],['t6','호타루 스트리트에서 기념품 쇼핑.']],
+'15-19:00':[['n1','뷔페가 또 당기면, 예약 불가.'],['h1','예약 가능할 때만.']],
+'16-10:40':[['!리조트 버스 706','더 타워 12:40 → 공항 14:50. 점심까지 먹고 출발, 대신 공항 쇼핑 시간은 거의 없어요.'],['!JR 특급 + 미나미치토세 환승','토마무역까지 셔틀, 약 ¥8,700. 짐 들고 한 번 갈아타요.']],
+'16-13:00':[['g78','새우 육수 라멘, 국내선 3층.'],['!홋카이도 라멘 도장','국내선 3층. 홋카이도 각지 라멘집이 모여 있어요.']],
+};
 /* status: d=일정 날짜id, a=대안 날짜id, n=미포함 */
 const P=[
 ['p1','sap','에비소바 이치겐 총본점','음식','えびそば一幻 総本店','새우 향 진한 라멘. 튀김가루를 풀어 먹고 주먹밥 추가 추천','11:00~03:00 (L.O. 02:30), 부정기 휴무','늦게까지 해서 밤 라멘으로 좋음. 신치토세공항에도 지점','a11','',[['mungnyambot','https://www.instagram.com/mungnyambot/reel/DfzDRGaCy5Z/']]],
@@ -929,11 +981,13 @@ function renderStops(){$('#stops').innerHTML=DAYS.map(d=>`<button class="stop" r
 const KIND={food:'식사',cafe:'카페·간식',spot:'관광',shop:'쇼핑',move:'이동',stay:'숙소',etc:'일정'};
 function evKind(e,p){if(p){const c=p.cat;if(c==='음식')return 'food';if(c==='카페·디저트'||c==='바·술')return 'cafe';if(c==='쇼핑')return 'shop';return 'spot'}const h=e.h;if(/체크인|체크아웃|숙소|조식/.test(h))return 'stay';if(/JR|버스|출발|도착|셔틀|공항|→/.test(h))return 'move';if(/점심|저녁|에키벤/.test(h))return 'food';return 'etc'}
 const short=t=>{t=String(t).split(/\(|·|,\s/)[0].trim();return t.length>22?t.slice(0,21)+'…':t};
+function optHTML(op){if(!op.length)return '';return `<div class="opts">`+op.map((o,i)=>{const pl=o[0][0]==='!'?null:PM[o[0]];const nm=pl?pl.name:o[0].slice(1);const g=pl&&GR[pl.id];
+ return `<div class="opt"><span class="ob"><span class="on">${i+2}안</span>${pl?`<button class="nm" data-pid="${pl.id}">${esc(nm)}</button>`:`<b>${esc(nm)}</b>`}${g?` <span class="star">★ ${g[0]}</span>`:''}${pl&&pl.warn?` <span class="pill red">${esc(pl.warn)}</span>`:''}<small>${esc(o[1])}</small></span>${pl?`<a class="ib2" href="${gmap(pl.ja)}" target="_blank" rel="noopener" aria-label="${esc(nm)} 구글맵">${ICO.pin}</a>`:''}</div>`}).join('')+`</div>`}
 function renderDay(){
  const d=DAYS.find(x=>x.id===day);
- const evs=`<div class="tlh"><h3>시간표</h3><button class="btn g sm" id="evAll">모두 펼치기</button></div><div class="tl">`+d.ev.map((e,i)=>{const p=e.pid&&PM[e.pid];const q=e.q||(p&&p.ja);const g=p&&GR[p.id];const k=evKind(e,p);
- const meta=[g?`<span class="star">★ ${g[0]}</span>`:'',e.cost?`<span>${esc(short(e.cost))}</span>`:'',!e.cost&&e.mv?`<span>${esc(short(e.mv))}</span>`:'',p&&RV[p.id]&&(RV[p.id][0]==='must'||RV[p.id][0]==='rec')?`<span class="rv">${RVL[RV[p.id][0]][0]}</span>`:''].filter(Boolean).join('');
- const body=`${e.sub?`<p class="sub">${esc(e.sub)}</p>`:''}${e.why?`<div class="why"><b>${e.alt?'이렇게 바꿀 수 있어요':'왜 여기?'}</b>${esc(e.why)}</div>`:''}${e.mv?`<div class="mv"><b>이동</b>${esc(e.mv)}</div>`:''}${e.cost?`<div class="mv"><b>비용</b>${esc(e.cost)}</div>`:''}${e.tip?`<div class="tip"><b>팁</b>${esc(e.tip)}</div>`:''}${g?`<p class="gtip"><b>구글 리뷰</b>${esc(g[2])}</p>`:''}${(q||p)?`<div class="acts">${q?`<a class="btn" href="${gmap(q)}" target="_blank" rel="noopener">${ICO.pin}구글맵</a>`:''}${p?`<button class="btn g" data-pid="${p.id}">${ICO.info}장소 정보</button>`:''}</div>`:''}`;
+ const evs=`<div class="tlh"><h3>시간표</h3><button class="btn g sm" id="evAll">모두 펼치기</button></div><div class="tl">`+d.ev.map((e,i)=>{const p=e.pid&&PM[e.pid];const q=e.q||(p&&p.ja);const g=p&&GR[p.id];const k=evKind(e,p);const op=OPT[d.id+'-'+e.t]||[];
+ const meta=[g?`<span class="star">★ ${g[0]}</span>`:'',e.cost?`<span>${esc(short(e.cost))}</span>`:'',!e.cost&&e.mv?`<span>${esc(short(e.mv))}</span>`:'',p&&RV[p.id]&&(RV[p.id][0]==='must'||RV[p.id][0]==='rec')?`<span class="rv">${RVL[RV[p.id][0]][0]}</span>`:'',op.length?`<span class="oc">2·3안</span>`:''].filter(Boolean).join('');
+ const body=`${e.sub?`<p class="sub">${esc(e.sub)}</p>`:''}${e.why?`<div class="why"><b>${e.alt?'이렇게 바꿀 수 있어요':'왜 여기?'}</b>${esc(e.why)}</div>`:''}${e.mv?`<div class="mv"><b>이동</b>${esc(e.mv)}</div>`:''}${e.cost?`<div class="mv"><b>비용</b>${esc(e.cost)}</div>`:''}${e.tip?`<div class="tip"><b>팁</b>${esc(e.tip)}</div>`:''}${g?`<p class="gtip"><b>구글 리뷰</b>${esc(g[2])}</p>`:''}${optHTML(op)}${(q||p)?`<div class="acts">${q?`<a class="btn" href="${gmap(q)}" target="_blank" rel="noopener">${ICO.pin}구글맵</a>`:''}${p?`<button class="btn g" data-pid="${p.id}">${ICO.info}장소 정보</button>`:''}</div>`:''}`;
  const has=body.trim().length>0;
  return has?`<details class="ev k-${k}${e.alt?' alt':''}"><summary><span class="t">${esc(e.t)}</span><span class="dot"></span><span class="b"><span class="kd">${KIND[k]}</span><h4>${esc(e.h)}</h4>${meta?`<span class="meta">${meta}</span>`:''}</span><span class="cv"></span></summary><div class="evb">${body}</div></details>`
   :`<div class="ev k-${k} flat"><div class="sm2"><span class="t">${esc(e.t)}</span><span class="dot"></span><span class="b"><span class="kd">${KIND[k]}</span><h4>${esc(e.h)}</h4></span></div></div>`}).join('')+`</div>`;
