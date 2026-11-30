@@ -48,6 +48,7 @@ h3{font-size:18px;margin:0 0 6px}
 .card{background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0}
 .dayhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .dayhead .w{text-align:right;flex:none}
+.dayhead>div:first-child{min-width:0;flex:1}.dayhead .pill{white-space:normal;line-height:1.35;padding:5px 10px}
 .temp{font-size:22px;font-weight:900;white-space:nowrap}
 .small{font-size:13px;color:var(--mute)}
 .note{border-radius:14px;padding:12px 14px;margin:12px 0 0;font-size:15px}
@@ -147,7 +148,7 @@ ul.dots{margin:8px 0 0;padding-left:18px}ul.dots li{margin:6px 0}
 .stack{display:grid;gap:8px;margin-top:16px}
 .stack .btn{min-height:48px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(12,18,24,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs div{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.tabs div{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 8px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:500;min-height:56px}
 nav.tabs a[aria-current=page]{color:var(--ink);font-weight:700}
 nav.tabs svg{width:24px;height:24px}
@@ -173,10 +174,140 @@ nav.tabs svg{width:24px;height:24px}
 .mstop.on{background:var(--ink);color:var(--bg)}.mstop.on b,.mstop.on em{color:var(--bg)}
 .mstop.all{color:var(--ice);font-weight:700}
 .mv{margin-top:6px;font-size:14px;color:var(--gray)}.mv b{color:var(--mint);margin-right:6px;font-size:13px}
+.sh{margin:22px 0 8px}
+.sdays{display:grid;gap:8px}
+.sday{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;text-align:left;background:var(--sf);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:16px;padding:14px 14px 14px 12px;cursor:pointer;font-size:14px;line-height:1.55;color:var(--gray)}
+.sday:hover{background:var(--sf2)}.sday:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.sd{font-size:13px;color:var(--mute)}.sd b{display:block;font-size:17px;color:var(--c);font-weight:900}
+.sw{display:block;font-size:16px;font-weight:700;color:var(--ink);margin-bottom:2px}
+.sb small{display:block;margin-top:4px;color:var(--mute);font-size:13px}
+.sg{margin:14px 0 0}.sg:first-child{margin-top:0}
+.stbl-wrap{padding:8px 16px;overflow-x:auto}
+.stbl{width:100%;border-collapse:collapse;font-size:14px}
+.stbl th{text-align:left;font-size:13px;color:var(--mute);font-weight:500;padding:8px 8px 8px 0}
+.stbl td{padding:10px 8px 10px 0;border-top:1px solid var(--line);vertical-align:top}
+.stbl td:first-child{white-space:nowrap;color:var(--mute)}
+.stbl td:nth-child(2){font-weight:700;color:var(--ink)}
+.srow{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.srow:first-child{border-top:0;padding-top:0}.srow b{color:var(--ink)}
+
+/* ---- polish ---- */
+body{background:radial-gradient(1200px 520px at 85% -120px,rgba(143,208,255,.16),transparent 60%),radial-gradient(900px 480px at -10% 0,rgba(195,180,255,.12),transparent 60%),var(--bg);background-attachment:fixed}
+.view.on{animation:vin .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.view.on{animation:none}}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0)) ,var(--sf);border-color:rgba(255,255,255,.07);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px -18px rgba(0,0,0,.8)}
+.grad{background:linear-gradient(90deg,var(--ice),var(--lilac) 60%,var(--peach));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav.tabs{background:rgba(12,18,24,.82);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4)}
+nav.tabs a{position:relative;transition:color .2s}
+nav.tabs a svg{padding:3px 14px;box-sizing:content-box;border-radius:999px;transition:background .25s}
+nav.tabs a[aria-current=page] svg{background:var(--icebg);color:var(--ice)}
+nav.tabs a:active svg{transform:scale(.92)}
+nav.tabs div{grid-template-columns:repeat(5,1fr)}
+.hero{padding-bottom:10px}
+.rstrip{display:flex;gap:4px;margin:18px 0 4px;position:relative}
+.rstrip div{min-width:0}
+.rstrip i{display:block;height:6px;border-radius:3px;background:var(--c);box-shadow:0 0 12px -2px var(--c)}
+.rstrip b{display:block;font-size:13px;color:var(--c);margin-top:6px;white-space:nowrap}
+.rstrip small{display:block;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.next{position:relative;overflow:hidden;border-color:rgba(143,208,255,.25);background:linear-gradient(135deg,rgba(143,208,255,.14),rgba(195,180,255,.08) 55%,rgba(255,255,255,0)),var(--sf)}
+.next .lab{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--ice);margin:0 0 6px}
+.next h3{margin:0 0 10px;font-size:20px;line-height:1.3}
+.next .nl{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid rgba(255,255,255,.07);font-size:14px}
+.next .nl:first-of-type{border-top:0}
+.next .nl .tm{flex:none;min-width:46px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.next .nl small{display:block;color:var(--mute);font-size:12.5px}
+.next .nl .dl{flex:none;width:8px;height:8px;border-radius:50%;background:var(--red);margin-top:7px}
+.next .go{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:10px 16px;min-height:44px;border-radius:999px;background:var(--ice);color:#0c1218;font-weight:700;font-size:14px;text-decoration:none}
+.jump{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0;margin:0 -2px;background:linear-gradient(var(--bg) 70%,rgba(12,18,24,0))}
+.jump::-webkit-scrollbar{display:none}
+.jump a{flex:none;padding:8px 14px;border-radius:999px;background:var(--sf2);border:1px solid var(--line);color:var(--gray);font-size:13px;font-weight:500;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.jump a.on{background:var(--ink);color:#0c1218;border-color:var(--ink);font-weight:700}
+.sh{scroll-margin-top:64px}
+.sday{position:relative;padding-right:34px;transition:transform .15s,background .2s;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 10%,transparent),transparent 45%),var(--sf)}
+.sday::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid var(--mute);border-top:2px solid var(--mute);transform:translateY(-50%) rotate(45deg)}
+.sday:active{transform:scale(.985)}
+.sday.today{box-shadow:0 0 0 2px var(--c)}
+.stbl tbody tr{transition:background .15s}.stbl tbody tr:hover{background:rgba(255,255,255,.03)}
+.stbl td:first-child .dt{display:inline-block;min-width:22px;font-weight:700;color:var(--ink)}
+.ev{transition:background .2s}
+.chips button,.chip{transition:background .2s,color .2s,transform .1s}
+.chips button:active,.chip:active{transform:scale(.96)}
+.totop{position:fixed;right:max(16px,calc(50% - 324px));bottom:calc(76px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(27,37,49,.9);backdrop-filter:blur(8px);color:var(--ink);font-size:18px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;transform:translateY(8px);z-index:25}
+.totop.on{opacity:1;pointer-events:auto;transform:none}
 </style>
 </head>
 <body>
 <div class="app">
+
+<section class="view" id="v-summary">
+<header class="top hero">
+<div class="snow"></div>
+<p class="eyebrow">12.11 – 12.16 · 5박 6일 · 2명</p>
+<h1>한눈에 보는<br><span class="grad">삿포로 여행</span></h1>
+<div class="meta"><span class="pill ice dd">D-10</span><span class="pill">KE769 · KE770</span></div>
+<div class="rstrip" aria-label="지역별 일정">
+<div style="--c:var(--ice);flex:3"><i></i><b>삿포로</b><small>11~13 · 3박</small></div>
+<div style="--c:var(--peach);flex:1"><i></i><b>오타루</b><small>13 당일</small></div>
+<div style="--c:var(--lilac);flex:2"><i></i><b>토마무</b><small>14~15 · 2박</small></div>
+<div style="--c:var(--gray);flex:1"><i></i><b>귀국</b><small>16</small></div>
+</div>
+</header>
+<div class="card next" id="nextUp"></div>
+<div class="jump" role="navigation" aria-label="요약 바로가기"><a href="#" data-j="sj-days">날짜별 일정</a><a href="#" data-j="sj-spots">관광지</a><a href="#" data-j="sj-food">식당·카페</a><a href="#" data-j="sj-eat">음식 종류</a></div>
+
+<h2 class="sh" id="sj-days">날짜별 일정</h2>
+<p class="small" style="margin:0 0 10px">날짜를 누르면 일정 탭에서 시간별 동선과 지도를 볼 수 있어요.</p>
+<div class="sdays">
+<button class="sday" data-go="11" style="--c:var(--ice)"><span class="sd"><b>12/11</b>금</span><span class="sb"><span class="sw">삿포로 도착</span>13:00 인천 출발 → 15:45 신치토세 → JR로 삿포로 → 토리톤 회전초밥 → 오도리 일루미네이션·크리스마스 마켓<small>숙소 호텔 포르자</small></span></button>
+<button class="sday" data-go="12" style="--c:var(--ice)"><span class="sd"><b>12/12</b>토</span><span class="sb"><span class="sw">삿포로 시내</span>아카렌가 → 시계탑 → 샤바조 스프카레 → 키타카로 카페 → 다누키코지 쇼핑 → TV타워 노을 → 숙소 휴식 → 히츠지자 징기스칸 → 시메 파르페<small>숙소 호텔 포르자</small></span></button>
+<button class="sday" data-go="13" style="--c:var(--peach)"><span class="sd"><b>12/13</b>일</span><span class="sb"><span class="sw">오타루 당일치기 (남→북)</span>미나미오타루 → 오르골당·르타오 → 사카이마치도리 → 키타이치 홀 → 카마에이 어묵 → 돈베에 덮밥 → 운하 산책 → 오타루 맥주 → 운하 크루즈 → 삿포로로 돌아와 일립암 미소라멘<small>숙소 호텔 포르자</small></span></button>
+<button class="sday" data-go="14" style="--c:var(--lilac)"><span class="sd"><b>12/14</b>월</span><span class="sb"><span class="sw">삿포로 → 토마무</span>장외시장 해산물 아침 → 11:46 오조라 5호 → 13:22 토마무 → 무효 테라스 → 체크인 → 미나미나 비치 → hal 뷔페 → 물의 교회<small>숙소 토마무 더 타워</small></span></button>
+<button class="sday" data-go="15" style="--c:var(--lilac)"><span class="sd"><b>12/15</b>화</span><span class="sb"><span class="sw">토마무</span>조식 → 무효 테라스 재방문(맑으면) → GARAKU 스프카레 → 스노 액티비티 → 눈밭 사진 → 키린노유 → 호타루 스트리트 저녁<small>숙소 토마무 더 타워</small></span></button>
+<button class="sday" data-go="16" style="--c:var(--gray)"><span class="sd"><b>12/16</b>수</span><span class="sb"><span class="sw">귀국</span>10:40 리조트 버스 704 → 12:50 신치토세 → 점심·쇼핑 → 16:55 KE770 → 20:10 인천</span></button>
+</div>
+
+<h2 class="sh" id="sj-spots">관광지</h2>
+<div class="card">
+<p class="sg"><span class="pill ice">삿포로</span></p>
+<ul class="dots"><li>오도리 공원 화이트 일루미네이션 · 뮌헨 크리스마스 마켓</li><li>홋카이도청 구 본청사 (아카렌가)</li><li>삿포로 시계탑</li><li>다누키코지 상점가 · 돈키호테</li><li>삿포로 TV타워 전망대</li></ul>
+<p class="sg"><span class="pill peach">오타루</span></p>
+<ul class="dots"><li>스미요시 기찻길 포토존</li><li>오타루 오르골당 본관</li><li>르타오 본점 (구경·시식)</li><li>사카이마치도리 · 기타이치 가라스 3호관</li><li>오타루 운하 (낮 산책, 크루즈)</li></ul>
+<p class="sg"><span class="pill lilac">토마무</span></p>
+<ul class="dots"><li>운카이 테라스 무효 테라스 (곤돌라)</li><li>미나미나 비치 (실내 파도풀)</li><li>물의 교회</li><li>스노 액티비티</li><li>키린노유 노천탕</li><li>호타루 스트리트</li></ul>
+</div>
+
+<h2 class="sh" id="sj-food">식당·카페</h2>
+<div class="card stbl-wrap"><table class="stbl">
+<thead><tr><th>날짜</th><th>가게</th><th>메뉴</th></tr></thead>
+<tbody>
+<tr><td><span class="dt">11</span>저녁</td><td>회전초밥 토리톤 기타8조점</td><td>회전초밥</td></tr>
+<tr><td><span class="dt">12</span>점심</td><td>스프카레 샤바조</td><td>양뼈 육수 스프카레</td></tr>
+<tr><td><span class="dt">12</span>카페</td><td>키타카로 삿포로 본관</td><td>디저트 세트</td></tr>
+<tr><td><span class="dt">12</span>저녁</td><td>히츠지자</td><td>징기스칸(양고기 구이)</td></tr>
+<tr><td><span class="dt">12</span>2차</td><td>파르페, 코히, 사케, 사토</td><td>시메 파르페</td></tr>
+<tr><td><span class="dt">13</span>간식</td><td>키타이치 홀</td><td>크림 젠자이, 음료</td></tr>
+<tr><td><span class="dt">13</span>간식</td><td>카마에이 어묵</td><td>갓 튀긴 어묵</td></tr>
+<tr><td><span class="dt">13</span>점심</td><td>돈베에 오타루 운하점</td><td>해산물 덮밥</td></tr>
+<tr><td><span class="dt">13</span>맥주</td><td>오타루 맥주 오타루창고 No.1</td><td>수제 맥주</td></tr>
+<tr><td><span class="dt">13</span>저녁</td><td>라멘 삿포로 일립암</td><td>미소라멘</td></tr>
+<tr><td><span class="dt">14</span>아침</td><td>테이쇼쿠 메시야 (장외시장)</td><td>4품 해산물 덮밥</td></tr>
+<tr><td><span class="dt">14</span>점심</td><td>기차 안</td><td>에키벤</td></tr>
+<tr><td><span class="dt">14</span>저녁</td><td>뷔페 다이닝 hal</td><td>게·연어 중심 해산물 뷔페</td></tr>
+<tr><td><span class="dt">15</span>점심</td><td>스프카레 GARAKU ~토마무의 숲~</td><td>스프카레</td></tr>
+<tr><td><span class="dt">15</span>저녁</td><td>호타루 스트리트 (현장에서 선택)</td><td>라멘, 스테이크, 해산물 덮밥, 버거 중</td></tr>
+<tr><td><span class="dt">16</span>점심</td><td>신치토세공항 국내선</td><td>이치겐 라멘, 키노토야 소프트 등</td></tr>
+</tbody></table></div>
+
+<h2 class="sh" id="sj-eat">먹게 될 음식</h2>
+<div class="card">
+<div class="srow"><b>해산물</b><span>회전초밥, 해산물 덮밥 2번(오타루 돈베에, 장외시장), 게·연어 뷔페. 가장 비중이 커요.</span></div>
+<div class="srow"><b>삿포로 3대 음식</b><span>스프카레 2번(샤바조, GARAKU), 징기스칸, 미소라멘. 셋 다 들어 있어요.</span></div>
+<div class="srow"><b>디저트·간식</b><span>키타카로 케이크, 시메 파르페, 크림 젠자이, 어묵, 르타오 치즈케이크 시식, 키노토야 우유 소프트.</span></div>
+<div class="srow"><b>술</b><span>크리스마스 마켓 핫와인, 오타루 수제 맥주.</span></div>
+<div class="srow"><b>15일 저녁</b><span>해산물과 카레가 많은 일정이라 스테이크(카마로)나 버거(츠키노)를 고르면 메뉴가 고르게 돼요.</span></div>
+</div>
+</section>
 
 <section class="view" id="v-schedule">
 <header class="top">
@@ -346,12 +477,14 @@ nav.tabs svg{width:24px;height:24px}
 </div>
 
 <nav class="tabs" aria-label="메뉴"><div>
+<a href="#summary" data-v="summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>요약</a>
 <a href="#schedule" data-v="schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>일정</a>
 <a href="#shop" data-v="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>쇼핑</a>
 <a href="#places" data-v="places"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>장소</a>
 <a href="#info" data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4.5" y="4" width="15" height="17" rx="2.5"/><path d="M8.5 10l2 2 4-4M8.5 16h7"/></svg>To-do</a>
 </div></nav>
 
+<button class="totop" id="toTop" aria-label="맨 위로">↑</button>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab"></div><button class="x" id="shX" aria-label="닫기">×</button><div id="shBody"></div></div>
 <div class="toast" id="toast"></div>
@@ -701,10 +834,10 @@ let toastT;
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1600)};
 
 /* ---------- snow ---------- */
-(()=>{let s=7,h='';const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<34;i++){const z=2+r()*3;h+=`<i style="left:${(r()*100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;opacity:${(.25+r()*.5).toFixed(2)};animation-duration:${(6+r()*8).toFixed(1)}s;animation-delay:-${(r()*12).toFixed(1)}s"></i>`}$('#snow').innerHTML=h})();
+(()=>{let s=7,h='';const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<34;i++){const z=2+r()*3;h+=`<i style="left:${(r()*100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;opacity:${(.25+r()*.5).toFixed(2)};animation-duration:${(6+r()*8).toFixed(1)}s;animation-delay:-${(r()*12).toFixed(1)}s"></i>`}document.querySelectorAll('.snow').forEach(e=>e.innerHTML=h)})();
 
 /* ---------- d-day ---------- */
-(()=>{const now=new Date();const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());const dep=new Date(2026,11,11),end=new Date(2026,11,16);const n=Math.round((dep-t0)/864e5);const el=$('#dday');if(n>0)el.textContent='D-'+n;else if(t0<=end)el.textContent='여행 '+(1-n)+'일째';else{el.textContent='다녀왔어요';el.className='pill'}})();
+(()=>{const now=new Date();const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());const dep=new Date(2026,11,11),end=new Date(2026,11,16);const n=Math.round((dep-t0)/864e5);document.querySelectorAll('#dday,.dd').forEach(el=>{if(n>0)el.textContent='D-'+n;else if(t0<=end)el.textContent='여행 '+(1-n)+'일째';else{el.textContent='다녀왔어요';el.className='pill'}})})();
 
 /* ---------- day maps (Google Maps embed) ---------- */
 const C={AIRI:[42.7865155,141.6765139],AIRD:[42.7875208,141.6803948],SAPST:[43.0686606,141.3507552],FORZA:[43.065455,141.3526763],TORITON:[43.0727363,141.3614178],AKA:[43.0639188,141.3479716],CLOCK:[43.06254,141.35367],SHABAZO:[43.0621886,141.3511724],KITA:[43.0619423,141.3488691],TANUKI:[43.0575,141.3530],TV:[43.0611047,141.3564246],HAL:[43.0641,142.6268],HITSUJI:[43.0526468,141.3521976],SATO:[43.0591967,141.3553756],XMAS:[43.0605832,141.3526426],ICHIRYU:[43.0669161,141.354179],JOGAI:[43.0704879,141.3203161],
@@ -802,7 +935,7 @@ $('#infoChips').addEventListener('click',e=>{const b=e.target.closest('[data-go]
 $('#wxGrid').innerHTML=DAYS.map(d=>`<div class="${d.base==='tom'?'tm':''}"><div class="d">${d.d} ${d.base==='tom'?'토마무':d.base==='ota'?'오타루':'삿포로'}</div><div class="hi">${d.hi}°</div><div class="lo">${d.lo}°${d.base==='tom'?' 안팎':''}</div></div>`).join('');
 let bk=ls.get('spr-book',{});
 function renderBook(){const all=BOOK.flatMap(g=>g[1]);const n=all.filter(b=>b[3]||bk[b[0]]).length;$('#bookCnt').textContent=n+' / '+all.length;$('#bookBar').style.width=(n/all.length*100)+'%';$('#bookList').innerHTML=BOOK.map(g=>`<h3 style="margin:18px 0 2px;font-size:16px;color:var(--ice)">${esc(g[0])}</h3>`+g[1].map(b=>`<label class="chk"><input type="checkbox" class="ck" data-bk="${b[0]}"${b[3]||bk[b[0]]?' checked':''}${b[3]?' disabled':''}><span>${esc(b[1])}${b[2]?`<small>${esc(b[2])}</small>`:''}</span></label>`).join('')).join('')}
-$('#bookList').addEventListener('change',e=>{const c=e.target.closest('[data-bk]');if(!c)return;if(c.checked)bk[c.dataset.bk]=1;else delete bk[c.dataset.bk];ls.set('spr-book',bk);renderBook()});
+$('#bookList').addEventListener('change',e=>{const c=e.target.closest('[data-bk]');if(!c)return;if(c.checked)bk[c.dataset.bk]=1;else delete bk[c.dataset.bk];ls.set('spr-book',bk);renderBook();renderNext()});
 const num=v=>parseFloat(String(v).replace(/[^\d.]/g,''))||0;
 function fxRows(){$('#fxRows').innerHTML=[500,1000,3000,5000,10000].map(y=>`<div class="row"><span>¥${fmt(y)}</span><span class="r">${fmt(won(y))}원</span></div>`).join('')}
 $('#rate').value=rate;
@@ -836,12 +969,25 @@ function drawCity(){const W=cs.clientWidth,H=cs.clientHeight;if(!W)return;
  cs.innerHTML=s}
 const ro=new ResizeObserver(()=>{drawRoute();drawCity()});const mro=new ResizeObserver(()=>drawMaps());mro.observe($('#day'));ro.observe($('#routeFig'));ro.observe($('#cityFig'));
 
-/* ---------- router ---------- */
-const VIEWS=['schedule','shop','places','info'];
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'schedule';VIEWS.forEach(n=>$('#v-'+n).classList.toggle('on',n===v));document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});closeSheet();if(v==='info'){drawRoute();drawCity()}window.scrollTo(0,0)}
-window.addEventListener('hashchange',route);
 
-renderStops();renderDay();renderPlaces();renderShop();renderBook();route();
+/* ---------- summary: next up ---------- */
+function renderNext(){const el=$('#nextUp');if(!el)return;const now=new Date();const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());const dep=new Date(2026,11,11),end=new Date(2026,11,16);const n=Math.round((dep-t0)/864e5);
+document.querySelectorAll('.sday').forEach(b=>b.classList.toggle('today',n<=0&&t0<=end&&b.dataset.go===String(now.getDate())));
+if(n>0){const todo=BOOK.flatMap(g=>g[1].map(b=>[g[0],b])).filter(([g,b])=>!b[3]&&!bk[b[0]]);const left=todo.length;
+el.innerHTML=`<p class="lab">출발까지 ${n}일</p><h3>남은 할 일 ${left}개${left?', 먼저 이것부터':''}</h3>`+todo.slice(0,3).map(([g,b])=>`<div class="nl"><span class="dl"></span><span>${esc(b[1])}${b[2]?`<small>${esc(b[2])}</small>`:''}</span></div>`).join('')+`<a class="go" href="#info">To-do 전체 보기 →</a>`;return}
+if(t0<=end){const d=DAYS.find(x=>x.id===String(now.getDate()));const hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');const up=d?d.ev.filter(e=>!e.alt&&e.t>=hm).slice(0,3):[];
+el.innerHTML=`<p class="lab">여행 ${1-n}일째 · ${d?d.d+' '+d.wd:''}</p><h3>${up.length?'다음 일정':'오늘 일정은 끝났어요'}</h3>`+up.map(e=>`<div class="nl"><span class="tm">${esc(e.t)}</span><span>${esc(e.h)}${e.mv?`<small>${esc(e.mv)}</small>`:''}</span></div>`).join('')+`<a class="go" href="#schedule" data-today="1">오늘 일정 자세히 →</a>`;return}
+el.innerHTML='<p class="lab">여행 끝</p><h3>즐거운 여행이었길 바라요</h3>'}
+document.querySelectorAll('.jump a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.getElementById(a.dataset.j);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}));
+(()=>{const ids=['sj-days','sj-spots','sj-food','sj-eat'];const io=new IntersectionObserver(es=>{es.forEach(x=>{if(x.isIntersecting)document.querySelectorAll('.jump a').forEach(a=>a.classList.toggle('on',a.dataset.j===x.target.id))})},{rootMargin:'-70px 0px -60% 0px'});ids.forEach(i=>{const t=document.getElementById(i);if(t)io.observe(t)})})();
+const tt=$('#toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>700),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+/* ---------- router ---------- */
+const VIEWS=['summary','schedule','shop','places','info'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'summary';VIEWS.forEach(n=>$('#v-'+n).classList.toggle('on',n===v));document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});closeSheet();if(v==='info'){drawRoute();drawCity()}window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+document.querySelectorAll('.sday').forEach(b=>b.addEventListener('click',()=>{day=b.dataset.go;ls.set('spr-day',day);renderStops();renderDay();location.hash='schedule';requestAnimationFrame(()=>{const s=$(`.stop[data-day="${day}"]`);if(s)s.scrollIntoView({inline:'center',block:'nearest'})})}));
+
+renderStops();renderDay();renderPlaces();renderShop();renderBook();renderNext();route();
 requestAnimationFrame(()=>{const b=$(`.stop[data-day="${day}"]`);if(b)b.scrollIntoView({inline:'center',block:'nearest'})});
 }
 </script>
